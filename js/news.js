@@ -160,16 +160,6 @@
     el.innerHTML = html;
     return el;
   }
-  function trimRoundup(el) {
-    var heads = el.querySelectorAll('h2');
-    if (heads.length < 2 || heads[1].parentNode !== el) return;
-    var node = heads[1];
-    while (node) {
-      var next = node.nextSibling;
-      el.removeChild(node);
-      node = next;
-    }
-  }
   function buildArticle(item) {
     var f = item.fields;
     var wrap = document.createDocumentFragment();
@@ -180,9 +170,7 @@
     var meta = [f.byline ? 'By ' + plainText(f.byline) : '', formatDate(item.webPublicationDate)].filter(Boolean).join(' · ');
     if (meta) wrap.appendChild(textEl('p', 'article-meta', meta));
     if (f.main) wrap.appendChild(htmlEl('div', 'article-main', f.main));
-    var bodyEl = htmlEl('div', 'article-body', f.body);
-    if (/^(tv|film) tonight/i.test(item.webTitle)) trimRoundup(bodyEl);
-    wrap.appendChild(bodyEl);
+    wrap.appendChild(htmlEl('div', 'article-body', f.body));
     wrap.appendChild(textEl('p', 'article-notice', '© Guardian News & Media Limited or its affiliated companies. All rights reserved. Provided by The Guardian through the Guardian Open Platform, for personal use only.'));
     var original = document.createElement('a');
     original.className = 'article-original';
