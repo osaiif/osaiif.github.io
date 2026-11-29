@@ -658,7 +658,6 @@ showCopied();
       ];
       var PILL_GENRES = MAIN_GENRES.slice();
       PILL_GENRES.splice(7, 0, { id: 10762, name: 'Kids' });
-      var NETWORKS = [[213, 'Netflix'], [49, 'HBO'], [2552, 'Apple TV+'], [1024, 'Prime Video'], [2739, 'Disney+'], [453, 'Hulu'], [174, 'AMC'], [88, 'FX'], [4, 'BBC One'], [67, 'Showtime']];
       var GRID_FILTER = { posterOnly: true, hideGenres: true };
       var EXCLUDED_KEYWORD_TERMS = ['lgbt', 'lgbtq', 'gay', 'lesbian', 'bisexual', 'transgender', 'transsexual', 'queer', 'homosexuality', 'same-sex', 'drag queen', 'boys love', 'yaoi'];
       var EXCLUDED_KEYWORD_RE = /\b(lgbt\w*|gay|lesbian|bisexual|transgender|transsexual|queer|homosexual\w*|same[- ]sex|drag queen|boys'? love|yaoi)\b/i;
@@ -721,9 +720,6 @@ showCopied();
         }
         return list;
       }
-      function pickRandom(list) {
-        return list[Math.floor(Math.random() * list.length)];
-      }
       function discoverPath(extra) {
         return '/discover/tv?include_adult=false&without_genres=' + HIDDEN_Q + (extra ? '&' + extra : '');
       }
@@ -735,20 +731,11 @@ showCopied();
         if (detail.number_of_seasons > 2 || detail.number_of_episodes > 20) return '';
         return detail.number_of_episodes + (detail.number_of_episodes === 1 ? ' ep' : ' eps');
       }
-      function networkSource() {
-        var net = NETWORK_PICK;
-        return tmdbFetch('/network/' + net[0]).then(function (info) {
-          return loadShows(discoverPath('with_networks=' + net[0] + '&sort_by=popularity.desc&vote_count.gte=100'), 1).then(function (shows) {
-            return { title: 'On ' + ((info && info.name) || net[1]), shows: shows };
-          });
-        });
-      }
       var UPCOMING_PATH =
         '/discover/tv?include_adult=false&sort_by=popularity.desc' +
         '&first_air_date.gte=' + isoDate(-14) +
         '&first_air_date.lte=' + isoDate(120) +
         '&without_genres=' + HIDDEN_GENRES.join('%2C');
-      var NETWORK_PICK = pickRandom(NETWORKS);
       var ROWS = [
         { pills: true },
         { news: true, title: 'News' },
@@ -757,7 +744,6 @@ showCopied();
         { title: 'Popular Shows', path: '/tv/popular' },
         { title: 'Short Binges', path: discoverPath('with_status=3&sort_by=popularity.desc&vote_average.gte=7.3&vote_count.gte=200'), pages: 2, enrich: shortCheck, min: 5, posterOnly: true, hideGenres: true, shuffle: true },
         { title: 'Miniseries', link: '/g/?s=all&type=2', path: discoverPath('with_type=2&sort_by=popularity.desc&vote_average.gte=6.5&vote_count.gte=100'), posterOnly: true, hideGenres: true },
-        { title: 'On ' + NETWORK_PICK[1], source: networkSource, posterOnly: true, hideGenres: true, shuffle: true },
         { title: 'Ended Recently', path: discoverPath('with_status=3&air_date.gte=' + isoDate(-60) + '&air_date.lte=' + isoDate(0) + '&sort_by=popularity.desc&vote_count.gte=200'), posterOnly: true, hideGenres: true },
         { guide: true, title: 'Release Calendar' }
       ];
