@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://image.tmdb.org">
   <link rel="preconnect" href="https://api.themoviedb.org" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Stack+Sans+Headline:wght@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Playfair+Display:wght@700;900&family=Stack+Sans+Headline:wght@400&display=swap" rel="stylesheet">
   <style>
     .hero-cta,
     .hero-cta:hover {
@@ -23,72 +23,223 @@
       width: 100%;
       min-width: 0;
     }
-    .news-card {
-      flex: 0 0 300px;
-      width: 300px;
-      scroll-snap-align: start;
+    .paper {
+      position: relative;
+      padding: 16px 24px 20px;
+      color: #1d1a15;
+      background-color: #efe7d3;
+      background-image: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.35), rgba(120, 95, 50, 0.14) 100%);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(60, 45, 20, 0.2);
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+    .paper a {
+      color: inherit;
       text-decoration: none;
-      display: block;
-      transition: transform 0.25s ease;
     }
-    .news-card:hover {
-      transform: translateY(-3px);
+    .paper-head {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 0 12px;
+      border-top: 1px solid #1d1a15;
+      border-bottom: 3px double #1d1a15;
     }
-    .news-card-img {
-      display: block;
-      box-sizing: border-box;
-      width: 300px;
-      height: 180px;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      background-color: #191f29;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-      transition: box-shadow 0.25s ease;
-    }
-    .news-card:hover .news-card-img {
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
-    }
-    .news-card-title {
-      margin: 10px 0 4px;
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 1.35;
-      color: #e8ecf3;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      transition: color 0.15s ease;
-    }
-    .news-card:hover .news-card-title {
-      color: #fff;
-    }
-    .news-card-summary {
-      margin: 0 0 6px;
-      font-size: 12.5px;
-      line-height: 1.45;
-      color: #8f9bb0;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .news-card-meta {
-      margin: 0;
-      font-size: 10.5px;
-      letter-spacing: 0.06em;
+    .paper-side {
+      font-size: 10px;
+      line-height: 1.6;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #6f7c92;
+      color: #5e5645;
     }
-    @media (max-width: 600px) {
-      .news-card {
-        flex-basis: 240px;
-        width: 240px;
+    .paper-side.-right {
+      text-align: right;
+    }
+    .paper-side b {
+      display: block;
+      font-weight: 700;
+      color: #1d1a15;
+    }
+    .paper-title {
+      display: block;
+      text-align: center;
+    }
+    .paper-title strong {
+      display: block;
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      font-size: clamp(36px, 7vw, 58px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.06em;
+      padding-left: 0.06em;
+    }
+    .paper-title span {
+      display: block;
+      margin-top: 6px;
+      font-size: 10px;
+      font-style: italic;
+      letter-spacing: 0.08em;
+      color: #5e5645;
+    }
+    .paper-lead,
+    .paper-story {
+      display: grid;
+      column-gap: 20px;
+      align-content: start;
+    }
+    .paper-lead {
+      grid-template-columns: 1fr 1.25fr;
+      padding: 16px 0 18px;
+      border-bottom: 1px solid #1d1a15;
+    }
+    .paper-story {
+      grid-template-columns: 42% 1fr;
+      column-gap: 14px;
+      padding: 14px 0 16px;
+      border-bottom: 1px solid #b8ac90;
+    }
+    .paper-kicker {
+      grid-column: 1 / -1;
+      margin: 0 0 12px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #b8ac90;
+      font-family: Figtree, Arial, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .paper-img {
+      display: block;
+      align-self: start;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background-color: #d8cfb8;
+      filter: grayscale(1) sepia(0.35) contrast(1.05);
+      transition: filter 0.3s ease;
+    }
+    .paper-lead .paper-img {
+      grid-column: 2;
+      grid-row: 2;
+      aspect-ratio: 16 / 10;
+    }
+    .paper-lead .paper-body {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .paper a:hover .paper-img {
+      filter: grayscale(0.3) sepia(0.25) contrast(1.05);
+    }
+    .paper-headline {
+      margin: 0 0 8px;
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.22;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .paper-lead .paper-headline {
+      font-size: clamp(22px, 3.4vw, 32px);
+      font-weight: 900;
+      line-height: 1.12;
+      -webkit-line-clamp: 5;
+    }
+    .paper a:hover .paper-headline {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+    .paper-summary {
+      margin: 0 0 8px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #3a352b;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .paper-lead .paper-summary {
+      font-size: 14px;
+      -webkit-line-clamp: 5;
+    }
+    .paper-meta {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 10px;
+      font-style: italic;
+      letter-spacing: 0.04em;
+      color: #6a604d;
+    }
+    .paper-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 40px;
+    }
+    .paper-grid::before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      bottom: 16px;
+      left: 50%;
+      border-left: 1px solid #b8ac90;
+    }
+    .paper-more {
+      display: block;
+      margin: 18px auto 0;
+      padding: 8px 22px;
+      background: none;
+      border: 1px solid #1d1a15;
+      color: #1d1a15;
+      font-family: Figtree, Arial, sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .paper-more:hover {
+      background-color: #1d1a15;
+      color: #efe7d3;
+    }
+    @media (max-width: 720px) {
+      .paper {
+        padding: 12px 14px 16px;
       }
-      .news-card-img {
-        width: 240px;
-        height: 144px;
+      .paper-grid {
+        grid-template-columns: 1fr;
+      }
+      .paper-grid::before {
+        display: none;
+      }
+      .paper-lead {
+        grid-template-columns: 1fr;
+      }
+      .paper-lead .paper-img,
+      .paper-lead .paper-body {
+        grid-column: 1;
+      }
+      .paper-lead .paper-img {
+        grid-row: 2;
+        margin-bottom: 12px;
+      }
+      .paper-lead .paper-body {
+        grid-row: 3;
+      }
+    }
+    @media (max-width: 560px) {
+      .paper-head {
+        grid-template-columns: 1fr;
+      }
+      .paper-side {
+        display: none;
       }
     }
     .guide-grid {
@@ -1002,33 +1153,90 @@ showCopied();
         var section = document.createElement('section');
         section.className = 'discover-row';
         section.hidden = true;
-        var heading = document.createElement('h2');
-        heading.className = 'section-heading';
-        var link = document.createElement('a');
-        link.className = 'section-heading-link';
-        link.href = '/news/';
-        link.textContent = rowDef.title;
-        heading.appendChild(link);
-        section.appendChild(heading);
-        var wrap = document.createElement('div');
-        wrap.className = 'carousel-wrap';
-        var track = document.createElement('div');
-        track.className = 'carousel-track';
-        wrap.appendChild(track);
-        section.appendChild(wrap);
+        var paper = document.createElement('div');
+        paper.className = 'paper';
+        section.appendChild(paper);
+        function el(tag, className, text) {
+          var node = document.createElement(tag);
+          if (className) node.className = className;
+          if (text) node.textContent = text;
+          return node;
+        }
+        function plain(html) {
+          return new DOMParser().parseFromString(html || '', 'text/html').body.textContent.trim();
+        }
+        function shortDate(value) {
+          var d = new Date(value);
+          return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+        function buildStory(item, lead) {
+          var a = el('a', lead ? 'paper-lead' : 'paper-story');
+          a.href = window.tvboxNews.articleUrl(item);
+          a.appendChild(el('p', 'paper-kicker', item.sectionName || 'News'));
+          var img = el('img', 'paper-img');
+          img.src = item.fields.thumbnail;
+          img.alt = '';
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          var body = el('div', 'paper-body');
+          body.appendChild(el('h3', 'paper-headline', item.webTitle));
+          var summary = plain(item.fields.trailText);
+          if (summary) body.appendChild(el('p', 'paper-summary', summary));
+          var date = shortDate(item.webPublicationDate);
+          if (date) body.appendChild(el('p', 'paper-meta', date));
+          if (lead) {
+            a.appendChild(body);
+            a.appendChild(img);
+          } else {
+            a.appendChild(img);
+            a.appendChild(body);
+          }
+          return a;
+        }
+        var head = el('div', 'paper-head');
+        var left = el('div', 'paper-side');
+        var now = new Date();
+        left.appendChild(el('b', '', now.toLocaleDateString('en-US', { weekday: 'long' })));
+        left.appendChild(document.createTextNode(now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })));
+        var title = el('a', 'paper-title');
+        title.href = '/news/';
+        title.appendChild(el('strong', '', rowDef.title.toUpperCase()));
+        title.appendChild(el('span', '', 'Film & Television Dispatches'));
+        var right = el('div', 'paper-side -right');
+        right.appendChild(el('b', '', 'Courtesy of'));
+        right.appendChild(document.createTextNode('The Guardian'));
+        head.appendChild(left);
+        head.appendChild(title);
+        head.appendChild(right);
+        paper.appendChild(head);
         rowsMount.appendChild(section);
         window.tvboxNews.load()
           .then(function (items) {
-            items = items.slice(0, 10);
+            items = items.slice(0, 30);
             if (!items.length) {
               section.remove();
               return;
             }
-            items.forEach(function (item) {
-              track.appendChild(window.tvboxNews.buildCard(item, window.tvboxNews.articleUrl(item)));
-            });
+            paper.appendChild(buildStory(items[0], true));
+            var rest = items.slice(1);
+            var shown = 0;
+            if (rest.length) {
+              var grid = el('div', 'paper-grid');
+              var more = el('button', 'paper-more', 'More news');
+              more.type = 'button';
+              var addStories = function (count) {
+                rest.slice(shown, shown + count).forEach(function (item) {
+                  grid.appendChild(buildStory(item, false));
+                });
+                shown = Math.min(shown + count, rest.length);
+                if (shown >= rest.length) more.remove();
+              };
+              more.addEventListener('click', function () { addStories(4); });
+              paper.appendChild(grid);
+              paper.appendChild(more);
+              addStories(4);
+            }
             section.hidden = false;
-            window.tvboxNews.addNav(track);
             observeReveal(section);
           })
           .catch(function (err) {
