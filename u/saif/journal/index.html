@@ -77,6 +77,12 @@
       min-height: 70vh;
       min-height: 70svh;
     }
+    @media (min-width: 900px) {
+      #journal-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
     #journal-grid .card { min-width: 0; }
     #journal-grid .journal-empty { grid-column: 1 / -1; }
     .site-header {
