@@ -160,16 +160,6 @@
     el.innerHTML = html;
     return el;
   }
-  function trimRoundup(el) {
-    var heads = el.querySelectorAll('h2');
-    if (heads.length < 2 || heads[1].parentNode !== el) return;
-    var node = heads[1];
-    while (node) {
-      var next = node.nextSibling;
-      el.removeChild(node);
-      node = next;
-    }
-  }
   function buildArticle(item) {
     var f = item.fields;
     var wrap = document.createDocumentFragment();
@@ -180,10 +170,8 @@
     var meta = [f.byline ? 'By ' + plainText(f.byline) : '', formatDate(item.webPublicationDate)].filter(Boolean).join(' · ');
     if (meta) wrap.appendChild(textEl('p', 'article-meta', meta));
     if (f.main) wrap.appendChild(htmlEl('div', 'article-main', f.main));
-    var bodyEl = htmlEl('div', 'article-body', f.body);
-    if (/^(tv|film) tonight/i.test(item.webTitle)) trimRoundup(bodyEl);
-    wrap.appendChild(bodyEl);
-    wrap.appendChild(textEl('p', 'article-notice', '© Guardian News & Media Limited or its affiliated companies. All rights reserved. Provided by The Guardian through the Guardian Open Platform, for personal use only.'));
+    wrap.appendChild(htmlEl('div', 'article-body', f.body));
+    wrap.appendChild(textEl('p', 'article-notice', 'Provided by The Guardian through the Guardian Open Platform'));
     var original = document.createElement('a');
     original.className = 'article-original';
     original.href = item.webUrl;
@@ -191,17 +179,6 @@
     original.rel = 'noopener noreferrer';
     original.textContent = 'Read the original article on theguardian.com';
     wrap.appendChild(original);
-    var powered = document.createElement('a');
-    powered.className = 'article-powered';
-    powered.href = 'https://www.theguardian.com/';
-    powered.target = '_blank';
-    powered.rel = 'noopener noreferrer';
-    var logo = imageEl('', '/assets/powered-by-guardian.png');
-    logo.removeAttribute('class');
-    logo.alt = 'Powered by The Guardian';
-    logo.loading = 'eager';
-    powered.appendChild(logo);
-    wrap.appendChild(powered);
     return wrap;
   }
   window.tvboxNews = { validId: validId, articleUrl: articleUrl, loadArticle: loadArticle, buildArticle: buildArticle, load: load, buildItem: buildItem, buildCard: buildCard, addNav: addNav, textEl: textEl };
