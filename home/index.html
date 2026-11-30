@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://image.tmdb.org">
   <link rel="preconnect" href="https://api.themoviedb.org" crossorigin>
+  <link rel="preconnect" href="https://content.guardianapis.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Stack+Sans+Headline:wght@400&display=swap" rel="stylesheet">
   <style>
     .hero-cta,
@@ -26,7 +27,7 @@
     .paper {
       position: relative;
       color: #eaeef5;
-      border-top: 3px double #30405a;
+      border-top: 1px solid #1e2a3e;
       font-family: Georgia, 'Times New Roman', serif;
     }
     .paper a {
@@ -42,13 +43,12 @@
     .paper-lead {
       grid-template-columns: 1fr 1.25fr;
       padding: 16px 0 18px;
-      border-bottom: 1px solid #30405a;
     }
     .paper-story {
       grid-template-columns: 42% 1fr;
       column-gap: 14px;
       padding: 14px 0 16px;
-      border-bottom: 1px solid #1e2a3e;
+      border-top: 1px solid #1e2a3e;
     }
     .paper-kicker {
       grid-column: 1 / -1;
@@ -144,12 +144,68 @@
       left: 50%;
       border-left: 1px solid #1e2a3e;
     }
+    .paper-story:nth-child(-n+2) {
+      border-top-color: #30405a;
+    }
+    .paper-pages {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .paper-page {
+      grid-area: 1 / 1;
+      min-width: 0;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+    }
+    .paper-page.-on {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.45s ease 0.45s, visibility 0s linear 0.45s;
+    }
+    .paper-skel {
+      background: linear-gradient(90deg, #13171e 25%, #1c232f 37%, #13171e 63%);
+      background-size: 400% 100%;
+      animation: skeleton-pulse 1.6s ease infinite;
+    }
+    .paper-skel-line {
+      display: block;
+      height: 10px;
+      margin: 0 0 8px;
+      border-radius: 3px;
+    }
+    .paper-skel-line.-head {
+      height: 14px;
+    }
+    .paper-skel-line.-short {
+      width: 60%;
+    }
+    .paper-skel-line.-meta {
+      width: 30%;
+      height: 8px;
+      margin: 0;
+    }
+    .paper-lead .paper-skel-line.-head {
+      height: 24px;
+      margin-bottom: 10px;
+    }
+    .paper-lead .paper-skel-line.-text {
+      height: 12px;
+    }
+    .discover-row.-pills {
+      margin-bottom: 10px;
+    }
     @media (max-width: 720px) {
       .paper-grid {
         grid-template-columns: 1fr;
       }
       .paper-grid::before {
         display: none;
+      }
+      .paper-story:nth-child(2) {
+        border-top-color: #1e2a3e;
       }
       .paper-lead {
         grid-template-columns: 1fr;
@@ -538,9 +594,12 @@ showCopied();
           });
         }
       }
-      function tmdbSchedule(url, signal) {
+      function tmdbSchedule(url, signal, prio) {
         return new Promise(function (resolve, reject) {
-          tmdbQueue.push({ url: url, signal: signal, resolve: resolve, reject: reject });
+          var item = { url: url, signal: signal, resolve: resolve, reject: reject, prio: prio || 0 };
+          var at = tmdbQueue.length;
+          while (at > 0 && tmdbQueue[at - 1].prio > item.prio) at--;
+          tmdbQueue.splice(at, 0, item);
           tmdbPump();
         });
       }
@@ -584,7 +643,7 @@ showCopied();
         }).catch(function () {});
       }
       setTimeout(tmdbDiskPrune, 4000);
-      function tmdbFetch(path, params, signal) {
+      function tmdbFetch(path, params, signal, prio) {
         var sep = path.indexOf('?') > -1 ? '&' : '?';
         var url = TMDB_BASE + path + sep + '_=1' + (params ? '&' + params : '');
         if (signal && signal.aborted) return Promise.reject(tmdbAbortError());
@@ -602,7 +661,7 @@ showCopied();
               controller.abort();
               resolve(cached);
             });
-            tmdbSchedule(url, controller.signal).then(function (text) {
+            tmdbSchedule(url, controller.signal, prio).then(function (text) {
               if (won) return;
               won = true;
               tmdbDiskWrite(url, text);
@@ -663,8 +722,8 @@ showCopied();
       function yearFromDate(dateStr) {
         return dateStr ? dateStr.slice(0, 4) : null;
       }
-      function fetchTmdb(path, params) {
-        return tmdbFetch(path, params).then(function (data) { return data.results || []; });
+      function fetchTmdb(path, params, prio) {
+        return tmdbFetch(path, params, undefined, prio).then(function (data) { return data.results || []; });
       }
       var heroEl = document.getElementById('hero-carousel');
       var heroSkeleton = heroEl.querySelector('.js-hero-skeleton');
@@ -749,8 +808,9 @@ showCopied();
       var GRID_FILTER = { posterOnly: true, hideGenres: true };
       var EXCLUDED_KEYWORD_TERMS = ['lgbt', 'lgbtq', 'gay', 'lesbian', 'bisexual', 'transgender', 'transsexual', 'queer', 'homosexuality', 'same-sex', 'drag queen', 'boys love', 'yaoi'];
       var EXCLUDED_KEYWORD_RE = /\b(lgbt\w*|gay|lesbian|bisexual|transgender|transsexual|queer|homosexual\w*|same[- ]sex|drag queen|boys'? love|yaoi)\b/i;
+      var trendingList = fetchTmdb('/trending/tv/week', undefined, 0);
       var excludedKeywords = Promise.all(EXCLUDED_KEYWORD_TERMS.map(function (term) {
-        return fetchTmdb('/search/keyword', 'query=' + encodeURIComponent(term)).then(function (list) {
+        return fetchTmdb('/search/keyword', 'query=' + encodeURIComponent(term), 1).then(function (list) {
           return list.filter(function (k) { return k && k.id && EXCLUDED_KEYWORD_RE.test(k.name || ''); }).map(function (k) { return k.id; });
         }, function () { return []; });
       })).then(function (lists) {
@@ -767,9 +827,9 @@ showCopied();
           return ids.length ? path + '&without_keywords=' + ids.join('%7C') : path;
         });
       }
-      function showIsExcluded(show) {
+      function showIsExcluded(show, prio) {
         if (!show || !show.id) return Promise.resolve(false);
-        return tmdbFetch('/tv/' + show.id + '/keywords').then(function (data) {
+        return tmdbFetch('/tv/' + show.id + '/keywords', undefined, undefined, prio).then(function (data) {
           var list = (data && (data.results || data.keywords)) || [];
           for (var i = 0; i < list.length; i++) {
             if (EXCLUDED_KEYWORD_RE.test(list[i].name || '')) return true;
@@ -777,17 +837,17 @@ showCopied();
           return false;
         }, function () { return false; });
       }
-      function dropExcluded(shows) {
-        return Promise.all(shows.map(showIsExcluded)).then(function (flags) {
+      function dropExcluded(shows, prio) {
+        return Promise.all(shows.map(function (show) { return showIsExcluded(show, prio); })).then(function (flags) {
           return shows.filter(function (show, i) { return !flags[i]; });
         });
       }
-      function loadShows(path, pages, strict) {
+      function loadShows(path, pages, strict, prio) {
         var discover = path.indexOf('/discover/tv') === 0;
         return withExclusions(path).then(function (full) {
-          return fetchPages(full, pages || 1);
+          return fetchPages(full, pages || 1, prio);
         }).then(function (shows) {
-          return discover && !strict ? shows : dropExcluded(uniqueShows(shows));
+          return discover && !strict ? shows : dropExcluded(uniqueShows(shows), prio);
         });
       }
       function pad2(n) { return n < 10 ? '0' + n : '' + n; }
@@ -959,6 +1019,10 @@ showCopied();
         });
         step();
       }
+      function imgPriority(prio) {
+        prio = prio || 0;
+        return prio <= 5 ? 'high' : prio <= 7 ? 'auto' : 'low';
+      }
       function fillRow(rowDef, shows, refs) {
         clearNav(refs);
         refs.track.innerHTML = '';
@@ -971,7 +1035,7 @@ showCopied();
           var rating = show.vote_average ? (show.vote_average / 2).toFixed(1) : '';
           var tail = show._note || yearFromDate(show.first_air_date || show.release_date);
           var posterHtml = show.poster_path
-            ? '<img src="' + POSTER_BASE + show.poster_path + '" alt="' + escapeHtml(name) + '" width="132" height="198" loading="' + (rowDef.grid ? 'eager' : 'lazy') + '" decoding="async">'
+            ? '<img src="' + POSTER_BASE + show.poster_path + '" alt="' + escapeHtml(name) + '" width="132" height="198" fetchpriority="' + imgPriority(rowDef.prio) + '" decoding="async">'
             : '<div class="carousel-poster-fallback"><span>' + escapeHtml(name) + '</span></div>';
           card.innerHTML =
             '<div class="carousel-poster">' +
@@ -1001,17 +1065,17 @@ showCopied();
         }
         fillRow(rowDef, shows, refs);
       }
-      function fetchPages(path, pages) {
-        if (pages <= 1) return fetchTmdb(path);
+      function fetchPages(path, pages, prio) {
+        if (pages <= 1) return fetchTmdb(path, undefined, prio);
         var requests = [];
-        for (var p = 1; p <= pages; p++) requests.push(fetchTmdb(path, 'page=' + p));
+        for (var p = 1; p <= pages; p++) requests.push(fetchTmdb(path, 'page=' + p, prio));
         return Promise.all(requests).then(function (lists) {
           return [].concat.apply([], lists);
         });
       }
       function enrichShows(rowDef, shows) {
         return Promise.all(shows.slice(0, 40).map(function (show) {
-          return tmdbFetch('/tv/' + show.id).then(function (detail) {
+          return tmdbFetch('/tv/' + show.id, undefined, undefined, rowDef.prio).then(function (detail) {
             return { show: show, note: rowDef.enrich(detail) };
           }, function () { return null; });
         })).then(function (items) {
@@ -1025,7 +1089,7 @@ showCopied();
         });
       }
       function loadPathRow(rowDef, refs) {
-        var request = rowDef.path === '/trending/tv/week' ? trendingRequest : loadShows(rowDef.path, rowDef.pages || 1);
+        var request = rowDef.path === '/trending/tv/week' ? trendingRequest : loadShows(rowDef.path, rowDef.pages || 1, false, rowDef.prio);
         request.then(function (shows) {
           shows = filterRow(rowDef, uniqueShows(shows));
           return rowDef.enrich ? enrichShows(rowDef, shows) : shows;
@@ -1062,26 +1126,7 @@ showCopied();
           section.classList.add('-visible');
         }
       }
-      var loadObserver = ('IntersectionObserver' in window)
-        ? new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-              if (!entry.isIntersecting) return;
-              loadObserver.unobserve(entry.target);
-              var run = entry.target._load;
-              entry.target._load = null;
-              if (run) run();
-            });
-          }, { rootMargin: '600px 0px' })
-        : null;
-      function lazyLoad(section, run) {
-        if (loadObserver) {
-          section._load = run;
-          loadObserver.observe(section);
-        } else {
-          run();
-        }
-      }
-      var trendingRequest = fetchTmdb('/trending/tv/week').then(dropExcluded);
+      var trendingRequest = trendingList.then(function (shows) { return dropExcluded(shows, 0); });
       trendingRequest.then(buildHero).catch(function (err) {
         console.error('Hero load failed:', err);
         heroSkeleton.style.display = 'none';
@@ -1089,10 +1134,18 @@ showCopied();
       function buildNewsRow(rowDef) {
         var section = document.createElement('section');
         section.className = 'discover-row';
-        section.hidden = true;
         var paper = document.createElement('div');
         paper.className = 'paper';
+        var pagesEl = document.createElement('div');
+        pagesEl.className = 'paper-pages';
+        paper.appendChild(pagesEl);
         section.appendChild(paper);
+        var wide = window.matchMedia('(min-width: 1024px)');
+        var NEWS_INTERVAL = 8000;
+        var items = [];
+        var pageEls = [];
+        var current = 0;
+        var timer = null;
         function el(tag, className, text) {
           var node = document.createElement(tag);
           if (className) node.className = className;
@@ -1111,9 +1164,8 @@ showCopied();
           a.href = window.tvboxNews.articleUrl(item);
           a.appendChild(el('p', 'paper-kicker', item.sectionName || 'News'));
           var img = el('img', 'paper-img');
-          img.src = item.fields.thumbnail;
+          img.setAttribute('data-src', item.fields.thumbnail);
           img.alt = '';
-          img.loading = 'lazy';
           img.decoding = 'async';
           var body = el('div', 'paper-body');
           body.appendChild(el('h3', 'paper-headline', item.webTitle));
@@ -1130,28 +1182,126 @@ showCopied();
           }
           return a;
         }
+        function buildPage(group, story, count) {
+          var page = el('div', 'paper-page');
+          page.appendChild(story(group, true));
+          if (count > 0) {
+            var grid = el('div', 'paper-grid');
+            for (var i = 0; i < count; i++) grid.appendChild(story(group, false, i));
+            page.appendChild(grid);
+          }
+          return page;
+        }
+        function skelLines(kind, count) {
+          var frag = document.createDocumentFragment();
+          for (var i = 0; i < count; i++) {
+            var line = el('span', 'paper-skel paper-skel-line -' + kind);
+            if (kind !== 'meta' && i === count - 1) line.classList.add('-short');
+            frag.appendChild(line);
+          }
+          return frag;
+        }
+        function skelStory(group, lead) {
+          var box = el('div', lead ? 'paper-lead' : 'paper-story');
+          box.appendChild(el('p', 'paper-kicker', '\u00a0'));
+          var img = el('div', 'paper-img paper-skel');
+          var body = el('div', 'paper-body');
+          body.appendChild(skelLines('head', lead ? 3 : 2));
+          body.appendChild(skelLines('text', lead ? 4 : 2));
+          body.appendChild(skelLines('meta', 1));
+          if (lead) {
+            box.appendChild(body);
+            box.appendChild(img);
+          } else {
+            box.appendChild(img);
+            box.appendChild(body);
+          }
+          return box;
+        }
+        function showSkeleton() {
+          stop();
+          pagesEl.textContent = '';
+          var page = buildPage(null, skelStory, wide.matches ? 4 : 2);
+          page.classList.add('-on');
+          pagesEl.appendChild(page);
+        }
+        function loadImages(page, priority) {
+          var imgs = page.querySelectorAll('img[data-src]');
+          for (var i = 0; i < imgs.length; i++) {
+            imgs[i].setAttribute('fetchpriority', priority);
+            imgs[i].src = imgs[i].getAttribute('data-src');
+            imgs[i].removeAttribute('data-src');
+          }
+        }
+        function render() {
+          stop();
+          pagesEl.textContent = '';
+          pageEls = [];
+          var stories = wide.matches ? 4 : 2;
+          var size = stories + 1;
+          var total = items.length >= size ? Math.floor(items.length / size) : 1;
+          for (var p = 0; p < total; p++) {
+            var group = items.slice(p * size, p * size + size);
+            var page = buildPage(group, function (list, lead, i) {
+              return buildStory(lead ? list[0] : list[i + 1], lead);
+            }, group.length - 1);
+            if (p === 0) page.classList.add('-on');
+            pagesEl.appendChild(page);
+            pageEls.push(page);
+          }
+          current = 0;
+          loadImages(pageEls[0], 'high');
+          if (pageEls.length > 1) {
+            loadImages(pageEls[1], 'low');
+            start();
+          }
+        }
+        function go(n) {
+          pageEls[current].classList.remove('-on');
+          current = n;
+          loadImages(pageEls[n], 'high');
+          pageEls[n].classList.add('-on');
+          loadImages(pageEls[(n + 1) % pageEls.length], 'low');
+        }
+        function start() {
+          stop();
+          if (pageEls.length < 2) return;
+          timer = window.setInterval(function () {
+            go((current + 1) % pageEls.length);
+          }, NEWS_INTERVAL);
+        }
+        function stop() {
+          if (timer) window.clearInterval(timer);
+          timer = null;
+        }
+        function onWideChange() {
+          if (items.length) render();
+          else showSkeleton();
+        }
+        if (wide.addEventListener) wide.addEventListener('change', onWideChange);
+        else wide.addListener(onWideChange);
+        paper.addEventListener('pointerenter', function (e) {
+          if (e.pointerType === 'mouse') stop();
+        });
+        paper.addEventListener('pointerleave', function (e) {
+          if (e.pointerType === 'mouse') start();
+        });
         rowsMount.appendChild(section);
+        showSkeleton();
+        observeReveal(section);
         window.tvboxNews.load()
-          .then(function (items) {
-            items = items.slice(0, 30);
+          .then(function (list) {
+            items = list.slice(0, 30);
             if (!items.length) {
+              stop();
               section.remove();
               return;
             }
-            paper.appendChild(buildStory(items[0], true));
-            var rest = items.slice(1);
-            if (rest.length) {
-              var grid = el('div', 'paper-grid');
-              rest.forEach(function (item) {
-                grid.appendChild(buildStory(item, false));
-              });
-              paper.appendChild(grid);
-            }
-            section.hidden = false;
-            observeReveal(section);
+            render();
           })
           .catch(function (err) {
             console.error('News failed to load:', err);
+            stop();
             section.remove();
           });
       }
@@ -1188,7 +1338,7 @@ showCopied();
           d.setDate(d.getDate() + n);
           return d.toLocaleDateString('en-US', { weekday: 'short' });
         }
-        function select(n) {
+        function select(n, prio) {
           current = n;
           buttons.forEach(function (b, idx) {
             b.classList.toggle('-active', idx === n);
@@ -1197,14 +1347,14 @@ showCopied();
           var seq = ++requestSeq;
           fillSkeleton(refs);
           var day = isoDate(n);
-          loadShows(discoverPath('sort_by=popularity.desc&air_date.gte=' + day + '&air_date.lte=' + day), 3, true).then(function (shows) {
+          loadShows(discoverPath('sort_by=popularity.desc&air_date.gte=' + day + '&air_date.lte=' + day), 3, true, prio).then(function (shows) {
             if (seq !== requestSeq) return;
             shows = filterRow(GRID_FILTER, uniqueShows(shows)).sort(function (a, b) { return (b.popularity || 0) - (a.popularity || 0); });
             if (!shows.length) {
               showEmpty(refs, 'Nothing listed for this day');
               return;
             }
-            fillRow({ limit: 40, grid: true }, shows, refs);
+            fillRow({ limit: 40, grid: true, prio: prio }, shows, refs);
           }).catch(function (err) {
             if (seq !== requestSeq) return;
             console.error('Release Calendar failed to load:', err);
@@ -1218,7 +1368,7 @@ showCopied();
             b.className = 'pill';
             b.textContent = dayLabel(n);
             b.addEventListener('click', function () {
-              if (n !== current) select(n);
+              if (n !== current) select(n, 0);
             });
             tabs.appendChild(b);
             buttons.push(b);
@@ -1226,9 +1376,10 @@ showCopied();
         }
         buttons[0].classList.add('-active');
         buttons[0].setAttribute('aria-pressed', 'true');
-        lazyLoad(refs.section, function () { select(0); });
+        select(0, rowDef.prio);
       }
-      ROWS.forEach(function (rowDef) {
+      ROWS.forEach(function (rowDef, rowIndex) {
+        rowDef.prio = rowIndex + 2;
         if (rowDef.news) {
           buildNewsRow(rowDef);
           return;
@@ -1242,13 +1393,11 @@ showCopied();
           return;
         }
         var refs = buildSkeletonRow(rowDef.title, rowDef.link);
-        lazyLoad(refs.section, function () {
-          if (rowDef.source) {
-            loadSourceRow(rowDef, refs);
-          } else {
-            loadPathRow(rowDef, refs);
-          }
-        });
+        if (rowDef.source) {
+          loadSourceRow(rowDef, refs);
+        } else {
+          loadPathRow(rowDef, refs);
+        }
       });
     })();
   </script>
