@@ -1,11 +1,14 @@
 (function () {
   var GUARDIAN_KEY = '8ebcb3a0-fa93-4174-b9b6-1966b300fe4f';
   var DAYS_BACK = 7;
-  var ON_TOPIC = /\b(films?|movies?|cinema|cinemas|box[- ]office|oscars?|academy awards?|bafta|baftas|emmys?|golden globes?|cannes|sundance|venice film|tiff|sag awards?|critics choice|film festival|awards? (season|race|nominations?|ceremony)|nominat\w*|actors?|actress(es)?|starring|casting|director|directors|screenwriter|screenplay|trailers?|sequels?|prequels?|reboots?|franchise|blockbusters?|studios?|hollywood|netflix|disney|hbo|prime video|apple tv|paramount|streaming|streamer|tv|television|series|sitcom|miniseries|showrunner|episodes?|seasons?|finale|documentar\w*|animation|animated|marvel|dc studios|star wars)\b/i;
-  var OFF_TOPIC_TAG = /(radio|podcast|music|games?|gaming|books?|fashion|food|sport|football|cricket|rugby|tennis|golf|politics|business|technology|science|world\/)/i;
-  var OFF_NEWS_TAG = /^(politics|world|us-news|uk-news|australia-news|business|money|sport|football|science|technology|environment|society|law|education|global-development)\//i;
-  var OFF_NEWS_TEXT = /\b(trump|biden|putin|iran\w*|israel\w*|gaza|hamas|ukrain\w*|russia\w*|elections?|parliament\w*|prime minister|politic\w*|armed forces|raf|troops|terror\w*|airstrikes?|missiles?|nato|government|white house|pentagon)\b/i;
-  var TOPIC_TAG = /(^film\/|tv-and-radio\/(?!radio|podcasts?|tv-and-radio\b)|\/film$|television|tv-and-radio\/(tv|television|series)|\/(tv|television)\b|awards|oscars|bafta|emmy|cinema|actors?|movies?)/i;
+  var RADIO_TEXT = /\b(?:radio(?! times)|podcasts?|bbc sounds|djs?|audiobooks?|desert island discs|woman'?s hour|the archers|today programme|test match special|5 live|talksport|lbc|spotify)\b/i;
+  var RADIO_TAG = /(radio|podcast|sounds|audio)/i;
+  var SECTION_TAG = /^tv-and-radio\/tv-and-radio$/i;
+  var OFF_NEWS_TAG = /^(politics|world|us-news|uk-news|australia-news|business|money|sport|football|science|technology|environment|society|law|education|global-development|commentisfree)(\/|$)/i;
+  var SOFT_OFF_TAG = /^(travel|lifeandstyle|food|fashion|books|games|music|stage|artanddesign|culture\/music|culture\/books|culture\/games|culture\/stage)(\/|$)/i;
+  var OFF_NEWS_TEXT = /\b(trump|biden|putin|starmer|farage|vance|netanyahu|zelensky\w*|iran\w*|israel\w*|gaza|hamas|ukrain\w*|russia\w*|elections?|parliament\w*|prime minister|politic\w*|armed forces|raf|troops|terror\w*|airstrikes?|missiles?|nato|government|white house|pentagon|licence fee|license fee|ofcom|bbc chair|director[- ]general|royal family|king charles|premier league|champions league|world cup|olympic\w*|formula one|f1|cricket|rugby|tennis|golf|nfl|nba|match of the day|football|footballers?|covid|nhs|economy|inflation|tariffs?|stock market)\b/i;
+  var TV_TAG = /(^|\s)(tv-and-radio\/(television|tv|[a-z0-9\-]*-(tv|series|drama|sitcom|miniseries|reality|show|shows))|media\/(television|streaming))(\s|$)/i;
+  var TV_TEXT = /\b(tv|television|series(?! of)|sitcoms?|mini-?series|docuseries|showrunners?|episodes?|seasons?|finales?|premieres?|binge|binge-?watch\w*|reality (?:tv|show)|sketch show|game show|talk show|chat show|quiz show|soaps?|soap opera|drama|dramas|comedy|documentar\w*|netflix|hbo|disney\+|disney plus|prime video|amazon prime|apple tv\+?|paramount\+?|peacock|hulu|iplayer|bbc (?:one|two|three|four)|itv|itvx|channel 4|channel 5|streaming|streamers?|trailers?|teasers?|renewed|cancell?ed|casting|cast|starring|actors?|actress(?:es)?|stars? (?:in|as)|reviews?|recaps?|viewers|watch|spin-?offs?|sequels?|prequels?|reboots?|remakes?|adaptation|animated|animation|cartoon|anime|marvel|star wars|strictly|traitors|love island|bake off|doctor who|emmys?|baftas?|golden globes?|oscars?|film|films|movies?|cinema|box[- ]office)\b/i;
   function pad(n) {
     return n < 10 ? '0' + n : '' + n;
   }
@@ -23,16 +26,19 @@
   function isRelated(item) {
     var tags = item.tags || [];
     var tagIds = tags.map(function (t) { return t.id || ''; }).join(' ');
-    var tagText = tags.map(function (t) { return (t.id || '') + ' ' + (t.webTitle || ''); }).join(' ');
     var text = (item.webTitle || '') + ' ' + plainText(item.fields && item.fields.trailText);
+    if (item.sectionId !== 'film' && item.sectionId !== 'tv-and-radio') return false;
     if (tags.some(function (t) { return OFF_NEWS_TAG.test(t.id || ''); })) return false;
-    if (OFF_NEWS_TEXT.test(text)) return false;
-    var topicTag = TOPIC_TAG.test(tagIds);
-    var topicText = ON_TOPIC.test(text);
+    var radioTag = tags.some(function (t) {
+      var id = t.id || '';
+      if (SECTION_TAG.test(id)) return false;
+      return RADIO_TAG.test(id.replace(/^tv-and-radio\//i, '')) || /\b(radio|podcasts?)\b/i.test(t.webTitle || '');
+    });
+    if (radioTag || RADIO_TEXT.test(text) || OFF_NEWS_TEXT.test(text)) return false;
+    var tvTag = TV_TAG.test(tagIds);
     if (item.sectionId === 'film') return true;
-    if (topicTag) return true;
-    if (OFF_TOPIC_TAG.test(tagText)) return false;
-    return topicText;
+    if (!tvTag && tags.some(function (t) { return SOFT_OFF_TAG.test(t.id || ''); })) return false;
+    return tvTag || TV_TEXT.test(text);
   }
   function isRecent(item) {
     var d = new Date(item.webPublicationDate);
