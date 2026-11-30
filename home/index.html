@@ -124,10 +124,10 @@
     }
     .paper-meta {
       margin: 0;
-      font-family: Georgia, 'Times New Roman', serif;
-      font-size: 10px;
-      font-style: italic;
-      letter-spacing: 0.04em;
+      font-family: var(--font-text);
+      font-size: 11px;
+      font-style: normal;
+      letter-spacing: 0.02em;
       color: #8490a4;
     }
     .paper-grid {
@@ -157,13 +157,13 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+      transition: opacity 0.8s ease, visibility 0s linear 0.8s;
     }
     .paper-page.-on {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      transition: opacity 0.45s ease 0.45s, visibility 0s linear 0.45s;
+      transition: opacity 0.8s ease 0.8s, visibility 0s linear 0.8s;
     }
     .paper-skel {
       background: linear-gradient(90deg, #13171e 25%, #1c232f 37%, #13171e 63%);
@@ -1160,6 +1160,15 @@ showCopied();
           var d = new Date(value);
           return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
         }
+        function dateEl(text) {
+          var p = el('p', 'paper-meta');
+          text.split(/(\d+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\d+$/.test(part)) p.appendChild(el('span', 'numbers', part));
+            else p.appendChild(document.createTextNode(part));
+          });
+          return p;
+        }
         function buildStory(item, lead) {
           var a = el('a', lead ? 'paper-lead' : 'paper-story');
           a.href = window.tvboxNews.articleUrl(item);
@@ -1173,7 +1182,7 @@ showCopied();
           var summary = plain(item.fields.trailText);
           if (summary) body.appendChild(el('p', 'paper-summary', summary));
           var date = shortDate(item.webPublicationDate);
-          if (date) body.appendChild(el('p', 'paper-meta', date));
+          if (date) body.appendChild(dateEl(date));
           if (lead) {
             a.appendChild(body);
             a.appendChild(img);
