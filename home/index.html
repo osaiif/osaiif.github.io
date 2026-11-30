@@ -1146,6 +1146,7 @@ showCopied();
         var pageEls = [];
         var current = 0;
         var timer = null;
+        var leadEl = null;
         function el(tag, className, text) {
           var node = document.createElement(tag);
           if (className) node.className = className;
@@ -1182,14 +1183,11 @@ showCopied();
           }
           return a;
         }
-        function buildPage(group, story, count) {
+        function buildPage(list, story, count) {
           var page = el('div', 'paper-page');
-          page.appendChild(story(group, true));
-          if (count > 0) {
-            var grid = el('div', 'paper-grid');
-            for (var i = 0; i < count; i++) grid.appendChild(story(group, false, i));
-            page.appendChild(grid);
-          }
+          var grid = el('div', 'paper-grid');
+          for (var i = 0; i < count; i++) grid.appendChild(story(list, i));
+          page.appendChild(grid);
           return page;
         }
         function skelLines(kind, count) {
@@ -1201,7 +1199,7 @@ showCopied();
           }
           return frag;
         }
-        function skelStory(group, lead) {
+        function skelStory(lead) {
           var box = el('div', lead ? 'paper-lead' : 'paper-story');
           box.appendChild(el('p', 'paper-kicker', '\u00a0'));
           var img = el('div', 'paper-img paper-skel');
@@ -1218,10 +1216,16 @@ showCopied();
           }
           return box;
         }
+        function setLead(node) {
+          if (leadEl) paper.removeChild(leadEl);
+          leadEl = node;
+          paper.insertBefore(node, pagesEl);
+        }
         function showSkeleton() {
           stop();
+          setLead(skelStory(true));
           pagesEl.textContent = '';
-          var page = buildPage(null, skelStory, wide.matches ? 4 : 2);
+          var page = buildPage(null, function () { return skelStory(false); }, wide.matches ? 4 : 2);
           page.classList.add('-on');
           pagesEl.appendChild(page);
         }
@@ -1237,19 +1241,23 @@ showCopied();
           stop();
           pagesEl.textContent = '';
           pageEls = [];
+          var lead = buildStory(items[0], true);
+          setLead(lead);
+          loadImages(lead, 'high');
+          var rest = items.slice(1);
           var stories = wide.matches ? 4 : 2;
-          var size = stories + 1;
-          var total = items.length >= size ? Math.floor(items.length / size) : 1;
+          var total = rest.length ? (rest.length >= stories ? Math.floor(rest.length / stories) : 1) : 0;
           for (var p = 0; p < total; p++) {
-            var group = items.slice(p * size, p * size + size);
-            var page = buildPage(group, function (list, lead, i) {
-              return buildStory(lead ? list[0] : list[i + 1], lead);
-            }, group.length - 1);
+            var group = rest.slice(p * stories, p * stories + stories);
+            var page = buildPage(group, function (list, i) {
+              return buildStory(list[i], false);
+            }, group.length);
             if (p === 0) page.classList.add('-on');
             pagesEl.appendChild(page);
             pageEls.push(page);
           }
           current = 0;
+          if (!pageEls.length) return;
           loadImages(pageEls[0], 'high');
           if (pageEls.length > 1) {
             loadImages(pageEls[1], 'low');

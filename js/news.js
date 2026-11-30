@@ -3,6 +3,8 @@
   var DAYS_BACK = 7;
   var ON_TOPIC = /\b(films?|movies?|cinema|cinemas|box[- ]office|oscars?|academy awards?|bafta|baftas|emmys?|golden globes?|cannes|sundance|venice film|tiff|sag awards?|critics choice|film festival|awards? (season|race|nominations?|ceremony)|nominat\w*|actors?|actress(es)?|starring|casting|director|directors|screenwriter|screenplay|trailers?|sequels?|prequels?|reboots?|franchise|blockbusters?|studios?|hollywood|netflix|disney|hbo|prime video|apple tv|paramount|streaming|streamer|tv|television|series|sitcom|miniseries|showrunner|episodes?|seasons?|finale|documentar\w*|animation|animated|marvel|dc studios|star wars)\b/i;
   var OFF_TOPIC_TAG = /(radio|podcast|music|games?|gaming|books?|fashion|food|sport|football|cricket|rugby|tennis|golf|politics|business|technology|science|world\/)/i;
+  var OFF_NEWS_TAG = /^(politics|world|us-news|uk-news|australia-news|business|money|sport|football|science|technology|environment|society|law|education|global-development)\//i;
+  var OFF_NEWS_TEXT = /\b(trump|biden|putin|iran\w*|israel\w*|gaza|hamas|ukrain\w*|russia\w*|elections?|parliament\w*|prime minister|politic\w*|armed forces|raf|troops|terror\w*|airstrikes?|missiles?|nato|government|white house|pentagon)\b/i;
   var TOPIC_TAG = /(^film\/|tv-and-radio\/(?!radio|podcasts?|tv-and-radio\b)|\/film$|television|tv-and-radio\/(tv|television|series)|\/(tv|television)\b|awards|oscars|bafta|emmy|cinema|actors?|movies?)/i;
   function pad(n) {
     return n < 10 ? '0' + n : '' + n;
@@ -23,6 +25,8 @@
     var tagIds = tags.map(function (t) { return t.id || ''; }).join(' ');
     var tagText = tags.map(function (t) { return (t.id || '') + ' ' + (t.webTitle || ''); }).join(' ');
     var text = (item.webTitle || '') + ' ' + plainText(item.fields && item.fields.trailText);
+    if (tags.some(function (t) { return OFF_NEWS_TAG.test(t.id || ''); })) return false;
+    if (OFF_NEWS_TEXT.test(text)) return false;
     var topicTag = TOPIC_TAG.test(tagIds);
     var topicText = ON_TOPIC.test(text);
     if (item.sectionId === 'film') return true;
