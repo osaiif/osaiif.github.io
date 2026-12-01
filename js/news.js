@@ -4,11 +4,24 @@
   var RADIO_TEXT = /\b(?:radio(?! times)|podcasts?|bbc sounds|djs?|audiobooks?|desert island discs|woman'?s hour|the archers|today programme|test match special|5 live|talksport|lbc|spotify)\b/i;
   var RADIO_TAG = /(radio|podcast|sounds|audio)/i;
   var SECTION_TAG = /^tv-and-radio\/tv-and-radio$/i;
-  var OFF_NEWS_TAG = /^(politics|world|us-news|uk-news|australia-news|business|money|sport|football|science|technology|environment|society|law|education|global-development|commentisfree)(\/|$)/i;
-  var SOFT_OFF_TAG = /^(travel|lifeandstyle|food|fashion|books|games|music|stage|artanddesign|culture\/music|culture\/books|culture\/games|culture\/stage)(\/|$)/i;
-  var OFF_NEWS_TEXT = /\b(trump|biden|putin|starmer|farage|vance|netanyahu|zelensky\w*|iran\w*|israel\w*|gaza|hamas|ukrain\w*|russia\w*|elections?|parliament\w*|prime minister|politic\w*|armed forces|raf|troops|terror\w*|airstrikes?|missiles?|nato|government|white house|pentagon|licence fee|license fee|ofcom|bbc chair|director[- ]general|royal family|king charles|queen camilla|princess of wales|prince (?:william|harry|andrew|george|louis)|duke of|duchess of|kensington palace|buckingham palace|windsor castle|sussex(?:es)?|royals?|monarch\w*|celebrity gossip|premier league|champions league|world cup|olympic\w*|formula one|f1|cricket|rugby|tennis|golf|nfl|nba|match of the day|football|footballers?|covid|nhs|economy|inflation|tariffs?|stock market)\b/i;
-  var TV_TAG = /(^|\s)(tv-and-radio\/(television|tv|[a-z0-9\-]*-(tv|series|drama|sitcom|miniseries|reality|show|shows))|media\/(television|streaming))(\s|$)/i;
-  var TV_TEXT = /\b(tv|television|series(?! of)|sitcoms?|mini-?series|docuseries|showrunners?|episodes?|seasons?|finales?|premieres?|binge|binge-?watch\w*|reality (?:tv|show)|sketch show|game show|talk show|chat show|quiz show|soaps?|soap opera|drama|dramas|comedy|netflix|hbo|disney\+|disney plus|prime video|apple tv\+?|paramount\+?|peacock|hulu|streamers?|trailers?|teasers?|renewed|cancell?ed|casting|cast|starring|stars? (?:in|as)|reviews?|recaps?|spin-?offs?|sequels?|prequels?|reboots?|remakes?|animated|animation|cartoon|anime|strictly|traitors|love island|bake off|doctor who|emmys?)\b/i;
+  var ALWAYS_OFF_TAG = /^(politics\/|society\/rape$|society\/violence-against-women-and-girls$|world\/metoo-movement$|uk\/monarchy$|uk\/duchess-of-cambridge$|lifeandstyle\/(celebrity|relationships|divorce|sex)$)/i;
+  var SPORT_TAG = /^(sport|football)\//i;
+  var SOFT_OFF_TAG = /^(travel|fashion|music|stage|artanddesign|culture\/music|culture\/stage)\//i;
+  var OFF_NEWS_TEXT = /\b(trump|biden|putin|starmer|farage|vance|netanyahu|zelensky\w*|iran\w*|israel\w*|gaza|hamas|ukrain\w*|russia\w*|elections?|parliament\w*|prime minister|politic\w*|armed forces|raf|troops|terror\w*|airstrikes?|missiles?|nato|government|white house|pentagon|licence fee|license fee|bbc chair|director[- ]general|royal family|king charles|queen camilla|princess of wales|prince (?:william|harry|andrew|george|louis)|duke of|duchess of|kensington palace|buckingham palace|windsor castle|sussex(?:es)?|royals?|monarch\w*|premier league|champions league|world cup|olympic\w*|formula one|f1|cricket|rugby|tennis|wimbledon|grand slam|atp|wta|golf|nfl|nba|nascar|ufc|boxing|marathon|athletics|match of the day|football|footballers?|plane crash|air crash|helicopter crash|airlines?|flights?|earthquake|hurricane|wildfires?|floods?|death toll|shooting|stabbing|covid|nhs|economy|inflation|tariffs?|stock market|walliams|russell brand|allegations?|accus\w*|groom\w*|abuse|rape|assault|harass\w*|cover-up|obituary)\b/i;
+  var SCANDAL_TEXT = /\b(rape[ds]?|raping|gang-raped|assaults?|assaulted|harass\w*|groom\w*|abus\w*|allegations?|alleged|molest\w*|misconduct)\b/i;
+  function isPerson(t) {
+    return t.keywordType === 'person';
+  }
+  function isFilmTag(t) {
+    var id = t.id || '';
+    return id === 'film/film' || (/^film\//i.test(id) && !isPerson(t));
+  }
+  function isTvTag(t) {
+    var id = t.id || '';
+    if (id === 'culture/television' || id === 'culture/australian-television') return true;
+    if (!/^tv-and-radio\//i.test(id) || SECTION_TAG.test(id) || isPerson(t)) return false;
+    return !RADIO_TAG.test(id.replace(/^tv-and-radio\//i, ''));
+  }
   function pad(n) {
     return n < 10 ? '0' + n : '' + n;
   }
@@ -25,20 +38,23 @@
   }
   function isRelated(item) {
     var tags = item.tags || [];
-    var tagIds = tags.map(function (t) { return t.id || ''; }).join(' ');
     var text = (item.webTitle || '') + ' ' + plainText(item.fields && item.fields.trailText);
     if (item.sectionId !== 'film' && item.sectionId !== 'tv-and-radio') return false;
-    if (tags.some(function (t) { return OFF_NEWS_TAG.test(t.id || ''); })) return false;
-    var radioTag = tags.some(function (t) {
+    var radio = tags.some(function (t) {
       var id = t.id || '';
       if (SECTION_TAG.test(id)) return false;
       return RADIO_TAG.test(id.replace(/^tv-and-radio\//i, '')) || /\b(radio|podcasts?)\b/i.test(t.webTitle || '');
     });
-    if (radioTag || RADIO_TEXT.test(text) || OFF_NEWS_TEXT.test(text)) return false;
-    var tvTag = TV_TAG.test(tagIds);
-    if (item.sectionId === 'film') return true;
-    if (!tvTag && tags.some(function (t) { return SOFT_OFF_TAG.test(t.id || ''); })) return false;
-    return tvTag || TV_TEXT.test(text);
+    if (radio || RADIO_TEXT.test(text)) return false;
+    if (tags.some(function (t) { return ALWAYS_OFF_TAG.test(t.id || ''); })) return false;
+    var film = tags.some(isFilmTag);
+    var tv = tags.some(isTvTag);
+    if (!film && !tv) return false;
+    if (SCANDAL_TEXT.test(text)) return false;
+    if (film) return true;
+    if (tags.some(function (t) { return SPORT_TAG.test(t.id || ''); })) return false;
+    if (tags.some(function (t) { return SOFT_OFF_TAG.test(t.id || ''); }) && !tags.some(function (t) { return t.id === 'culture/television'; })) return false;
+    return !OFF_NEWS_TEXT.test(text);
   }
   function isRecent(item) {
     var d = new Date(item.webPublicationDate);
