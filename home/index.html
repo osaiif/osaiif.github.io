@@ -102,11 +102,6 @@
       line-height: 1.2;
       -webkit-line-clamp: 5;
     }
-    .paper a:hover .paper-headline {
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 3px;
-    }
     .paper-summary {
       margin: 0 0 8px;
       font-family: Georgia, 'Times New Roman', serif;
@@ -879,21 +874,15 @@ showCopied();
         if (detail.number_of_seasons > 2 || detail.number_of_episodes > 20) return '';
         return detail.number_of_episodes + (detail.number_of_episodes === 1 ? ' ep' : ' eps');
       }
-      var UPCOMING_PATH =
-        '/discover/tv?include_adult=false&sort_by=popularity.desc' +
-        '&first_air_date.gte=' + isoDate(-14) +
-        '&first_air_date.lte=' + isoDate(120) +
-        '&without_genres=' + HIDDEN_GENRES.join('%2C');
       var ROWS = [
         { pills: true },
         { news: true, title: 'News' },
         { title: 'Trending This Week', path: '/trending/tv/week', ranked: true },
-        { title: 'New & Upcoming', path: UPCOMING_PATH, posterOnly: true, hideGenres: true },
         { title: 'Popular Shows', path: '/tv/popular' },
         { title: 'Short Binges', path: discoverPath('with_status=3&sort_by=popularity.desc&vote_average.gte=7.3&vote_count.gte=200'), pages: 2, enrich: shortCheck, min: 5, posterOnly: true, hideGenres: true, shuffle: true },
         { title: 'Miniseries', link: '/g/?s=all&type=2', path: discoverPath('with_type=2&sort_by=popularity.desc&vote_average.gte=6.5&vote_count.gte=100'), posterOnly: true, hideGenres: true },
         { title: 'Ended Recently', path: discoverPath('with_status=3&air_date.gte=' + isoDate(-60) + '&air_date.lte=' + isoDate(0) + '&sort_by=popularity.desc&vote_count.gte=200'), posterOnly: true, hideGenres: true },
-        { guide: true, title: 'Release Calendar' }
+        { guide: true, title: 'Calendar' }
       ];
       function filterRow(rowDef, shows) {
         return shows.filter(function (show) {
@@ -977,7 +966,6 @@ showCopied();
         prevBtn.type = 'button';
         prevBtn.className = 'carousel-nav -prev';
         prevBtn.setAttribute('aria-label', 'Scroll left');
-        prevBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>';
         prevBtn.addEventListener('click', function () {
           refs.track.scrollBy({ left: -refs.track.clientWidth * 0.8, behavior: 'smooth' });
         });
@@ -985,7 +973,6 @@ showCopied();
         nextBtn.type = 'button';
         nextBtn.className = 'carousel-nav -next';
         nextBtn.setAttribute('aria-label', 'Scroll right');
-        nextBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>';
         nextBtn.addEventListener('click', function () {
           refs.track.scrollBy({ left: refs.track.clientWidth * 0.8, behavior: 'smooth' });
         });
@@ -1374,7 +1361,7 @@ showCopied();
             fillRow({ limit: 40, grid: true, prio: prio }, shows, refs);
           }).catch(function (err) {
             if (seq !== requestSeq) return;
-            console.error('Release Calendar failed to load:', err);
+            console.error('Calendar failed to load:', err);
             showEmpty(refs, 'Could not load this day');
           });
         }
