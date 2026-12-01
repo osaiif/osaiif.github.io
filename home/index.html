@@ -192,13 +192,31 @@
     }
     @media (max-width: 720px) {
       .paper-grid {
-        grid-template-columns: 1fr;
+        column-gap: 24px;
       }
-      .paper-grid::before {
+      .paper-story {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 12px 0 14px;
+      }
+      .paper-story .paper-kicker {
+        margin-bottom: 8px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        letter-spacing: 0.06em;
+      }
+      .paper-story .paper-img {
+        aspect-ratio: 3 / 2;
+        margin-bottom: 8px;
+      }
+      .paper-story .paper-headline {
+        margin-bottom: 5px;
+        font-size: 13.5px;
+        line-height: 1.3;
+      }
+      .paper-story .paper-summary,
+      .paper-story .paper-skel-line.-text {
         display: none;
-      }
-      .paper-story:nth-child(2) {
-        border-top-color: #1e2a3e;
       }
       .paper-lead {
         grid-template-columns: 1fr;
@@ -216,16 +234,8 @@
       }
     }
     @media (max-width: 420px) {
-      .paper-story {
-        grid-template-columns: 38% 1fr;
-        column-gap: 12px;
-      }
-      .paper-headline {
-        font-size: 15px;
-      }
-      .paper-summary {
-        font-size: 12px;
-        -webkit-line-clamp: 2;
+      .paper-story .paper-headline {
+        font-size: 13px;
       }
     }
     .guide-grid {
@@ -878,7 +888,6 @@ showCopied();
         { title: 'Trending This Week', path: '/trending/tv/week', ranked: true },
         { title: 'Popular Shows', path: '/tv/popular' },
         { title: 'Short Binges', path: discoverPath('with_status=3&sort_by=popularity.desc&vote_average.gte=7.3&vote_count.gte=200'), pages: 2, enrich: shortCheck, min: 5, posterOnly: true, hideGenres: true, shuffle: true },
-        { title: 'Miniseries', link: '/g/?s=all&type=2', path: discoverPath('with_type=2&sort_by=popularity.desc&vote_average.gte=6.5&vote_count.gte=100'), posterOnly: true, hideGenres: true },
         { title: 'Ended Recently', path: discoverPath('with_status=3&air_date.gte=' + isoDate(-60) + '&air_date.lte=' + isoDate(0) + '&sort_by=popularity.desc&vote_count.gte=200'), posterOnly: true, hideGenres: true },
         { guide: true, title: 'Calendar' }
       ];
