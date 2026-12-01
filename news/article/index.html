@@ -112,6 +112,16 @@
     .article-body video {
       max-width: 100%;
     }
+    .article-body iframe[src*="youtube"],
+    .article-body iframe[src*="youtu.be"],
+    .article-main iframe[src*="youtube"],
+    .article-main iframe[src*="youtu.be"] {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border: 0;
+    }
     .article-notice {
       margin: 28px 0 0;
       padding-top: 16px;

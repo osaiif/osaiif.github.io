@@ -373,13 +373,9 @@
       return '<option value="' + escapeHtml(pair[0]) + '"' + (pair[0] === selected ? ' selected' : '') + '>' + escapeHtml(pair[1]) + '</option>';
     }
     if (full && full.length) {
-      var names = {};
-      full.forEach(function (pair) { names[pair[0]] = pair[1]; });
-      var top = popular.filter(function (pair) { return names[pair[0]]; }).map(function (pair) { return [pair[0], names[pair[0]]]; });
-      html += '<optgroup label="Popular">' + top.map(opt).join('') + '</optgroup>';
-      html += '<optgroup label="A–Z">' + full.map(opt).join('') + '</optgroup>';
+      html += full.map(opt).join('');
     } else {
-      html += popular.map(opt).join('');
+      html += popular.slice().sort(function (a, b) { return a[1].localeCompare(b[1]); }).map(opt).join('');
     }
     return html;
   }

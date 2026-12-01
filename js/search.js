@@ -396,13 +396,9 @@
       return '<option value="' + escapeHtml(pair[0]) + '"' + (pair[0] === selected ? ' selected' : '') + '>' + escapeHtml(pair[1]) + '</option>';
     }
     if (full && full.length) {
-      var names = {};
-      full.forEach(function (pair) { names[pair[0]] = pair[1]; });
-      var top = popular.filter(function (pair) { return names[pair[0]]; }).map(function (pair) { return [pair[0], names[pair[0]]]; });
-      html += '<optgroup label="Popular">' + top.map(opt).join('') + '</optgroup>';
-      html += '<optgroup label="A–Z">' + full.map(opt).join('') + '</optgroup>';
+      html += full.map(opt).join('');
     } else {
-      html += popular.map(opt).join('');
+      html += popular.slice().sort(function (a, b) { return a[1].localeCompare(b[1]); }).map(opt).join('');
     }
     return html;
   }
@@ -602,7 +598,7 @@
       '<div class="details">' +
         '<div class="header">' +
           '<h2 class="title">' + escapeHtml(item.name) + '</h2>' +
-          '<div class="meta"><span class="kind">' + escapeHtml(dept || 'Person') + '</span></div>' +
+          (dept && dept !== 'Acting' ? '<div class="meta"><span class="kind">' + escapeHtml(dept) + '</span></div>' : '') +
         '</div>' +
         (known.length ? '<p class="overview">Known for ' + escapeHtml(known.join(', ')) + '</p>' : '') +
       '</div>';
@@ -614,7 +610,7 @@
     var title = isMovie ? (item.title || item.original_title) : (item.name || item.original_name);
     var date = isMovie ? item.release_date : item.first_air_date;
     var el = document.createElement('a');
-    el.className = 'result-item';
+    el.className = item.overview ? 'result-item' : 'result-item -bare';
     el.href = itemHref(item);
     el.setAttribute('data-lazy', isMovie ? 'movie' : 'tv');
     el.setAttribute('data-id', item.id);
@@ -650,9 +646,7 @@
       '<div class="details">' +
         '<div class="header">' +
           '<h2 class="title">' + escapeHtml(SAIF.name) + '</h2>' +
-          '<div class="meta"><span class="kind">Profile</span></div>' +
         '</div>' +
-        '<p class="overview">Favorites, ratings and stats.</p>' +
       '</div>';
     return el;
   }
@@ -664,7 +658,7 @@
   }
   function removeCreator(card) {
     var creator = card.querySelector('.creator');
-    if (creator) creator.innerHTML = '';
+    if (creator) creator.remove();
   }
   function loadDetails(card) {
     var type = card.getAttribute('data-lazy');
