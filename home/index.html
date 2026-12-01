@@ -194,16 +194,16 @@
       .paper-grid {
         column-gap: 24px;
       }
+      .paper-grid::before {
+        top: 8px;
+        bottom: 10px;
+      }
       .paper-story {
         grid-template-columns: minmax(0, 1fr);
-        padding: 12px 0 14px;
+        padding: 8px 0 10px;
       }
       .paper-story .paper-kicker {
-        margin-bottom: 8px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        letter-spacing: 0.06em;
+        display: none;
       }
       .paper-story .paper-img {
         aspect-ratio: 3 / 2;
