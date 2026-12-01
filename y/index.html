@@ -65,7 +65,7 @@
     .cg-status { display: flex; align-items: center; justify-content: center; gap: 10px; color: #8490a4; font-size: 13px; padding: 48px 0; }
     .cg-status.-error { color: #fff; }
     .cg-status[hidden] { display: none; }
-    .cg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 16px 10px; margin-top: 20px; }
+    .cg-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; margin-top: 20px; }
     .cg-card { display: flex; flex-direction: column; min-width: 0; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
     .cg-poster { position: relative; display: block; aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden; background-color: #191f29; }
     .cg-poster img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -77,6 +77,11 @@
     .cg-sentinel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 64px; margin-top: 8px; color: #8490a4; font-size: 12.5px; text-align: center; }
     .cg-sentinel[hidden], #cg-loader[hidden], #cg-note[hidden] { display: none; }
     #cg-loader { display: flex; justify-content: center; }
+    @media (max-width: 599px) {
+      .cg-card-title { margin-top: 6px; font-size: 11px; }
+      .cg-card-meta { gap: 6px; font-size: 10px; }
+      .cg-poster { border-radius: 5px; }
+    }
     @media (hover: hover) and (pointer: fine) {
       .cg-card:hover .cg-card-title { color: #fff; }
     }
@@ -93,7 +98,7 @@
       .cg-card-title { font-size: 13px; }
     }
     @media (min-width: 1024px) {
-      .cg-grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 22px 14px; }
+      .cg-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 22px 14px; }
     }
   </style>
 </head>
