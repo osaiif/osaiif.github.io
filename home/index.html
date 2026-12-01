@@ -53,8 +53,6 @@
     .paper-kicker {
       grid-column: 1 / -1;
       margin: 0 0 12px;
-      padding-bottom: 5px;
-      border-bottom: 1px solid #1e2a3e;
       font-family: Figtree, Arial, sans-serif;
       font-size: 10px;
       font-weight: 700;
@@ -1152,14 +1150,14 @@ showCopied();
           text.split(/(\d+)/).forEach(function (part) {
             if (!part) return;
             if (/^\d+$/.test(part)) p.appendChild(el('span', 'numbers', part));
-            else p.appendChild(document.createTextNode(part));
+            else p.appendChild(el('span', 'numbers', part));
           });
           return p;
         }
         function buildStory(item, lead) {
           var a = el('a', lead ? 'paper-lead' : 'paper-story');
           a.href = window.tvboxNews.articleUrl(item);
-          a.appendChild(el('p', 'paper-kicker', item.sectionName || 'News'));
+          a.appendChild(el('p', 'paper-kicker', (item.sectionName === 'Television & radio' ? 'Television & cinema' : item.sectionName) || 'News'));
           var img = el('img', 'paper-img');
           img.setAttribute('data-src', item.fields.thumbnail);
           img.alt = '';
