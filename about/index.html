@@ -129,10 +129,10 @@ img.src = wide || tall;
 })();
 </script>
 <div class="about-content">
-<p class="about-paragraph about-intro"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="13" height="13" style="flex-shrink: 0; vertical-align: middle;">
+<p class="about-paragraph about-intro"><svg id="about-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="13" height="13" style="flex-shrink: 0; vertical-align: middle;">
 <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="7" />
 <text x="50" y="50" font-family="Arial, sans-serif" font-size="76" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="currentColor">t</text>
-</svg><strong> tvbox</strong> is a show tracker</p>
+</svg><strong id="about-word"> tvbox</strong> is a show tracker</p>
 </div>
 </div>
 <footer class="site-footer">
@@ -213,6 +213,36 @@ goToResults();
 window.addEventListener('pageshow', function () {
 overlay.classList.remove('-visible');
 });
+})();
+</script>
+<script>
+(function () {
+var svg = document.getElementById('about-logo');
+var word = document.getElementById('about-word');
+if (!svg || !word) return;
+var mq = window.matchMedia('(max-width: 640px)');
+var ctx = document.createElement('canvas').getContext('2d');
+function align() {
+svg.style.position = '';
+svg.style.top = '';
+svg.style.verticalAlign = 'middle';
+if (!mq.matches || !ctx) return;
+var cs = getComputedStyle(word);
+ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+var m = ctx.measureText('t');
+var asc = m.actualBoundingBoxAscent;
+var desc = m.actualBoundingBoxDescent;
+if (!isFinite(asc) || !isFinite(desc) || asc <= 0) return;
+var center = (asc - desc) / 2;
+var h = svg.getBoundingClientRect().height;
+svg.style.verticalAlign = 'baseline';
+svg.style.position = 'relative';
+svg.style.top = (h / 2 - center) + 'px';
+}
+align();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(align);
+window.addEventListener('load', align);
+window.addEventListener('resize', align);
 })();
 </script>
 <script src="/js/auth.js?v=1"></script>

@@ -801,8 +801,47 @@ document.addEventListener('DOMContentLoaded', () => {
     const open = !openSeasons[n];
     openSeasons[n] = open;
     item.classList.toggle('-open', open);
-    panel.hidden = !open;
     if (open) loadEpisodes(n, panel);
+    animatePanel(panel, open);
+  }
+  function animatePanel(panel, open) {
+    clearTimeout(panel._animTimer);
+    const transition = 'height 0.25s ease, margin-top 0.25s ease, border-width 0.25s ease';
+    if (open) {
+      const startHeight = panel.hidden ? 0 : panel.getBoundingClientRect().height;
+      panel.hidden = false;
+      panel.style.transition = 'none';
+      panel.style.height = '';
+      panel.style.marginTop = '';
+      panel.style.borderWidth = '';
+      const fullHeight = panel.getBoundingClientRect().height;
+      panel.style.height = startHeight + 'px';
+      if (startHeight === 0) {
+        panel.style.marginTop = '0px';
+        panel.style.borderWidth = '0px';
+      }
+      void panel.offsetHeight;
+      panel.style.transition = transition;
+      panel.style.height = fullHeight + 'px';
+      panel.style.marginTop = '';
+      panel.style.borderWidth = '';
+      panel._animTimer = setTimeout(function () {
+        panel.style.cssText = '';
+      }, 300);
+      return;
+    }
+    const startHeight = panel.getBoundingClientRect().height;
+    panel.style.transition = 'none';
+    panel.style.height = startHeight + 'px';
+    void panel.offsetHeight;
+    panel.style.transition = transition;
+    panel.style.height = '0px';
+    panel.style.marginTop = '0px';
+    panel.style.borderWidth = '0px';
+    panel._animTimer = setTimeout(function () {
+      panel.hidden = true;
+      panel.style.cssText = '';
+    }, 300);
   }
   function renderSeasons() {
     if (!seasonSectionEl || !seasonListEl) return;
@@ -819,8 +858,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     seasonsData = list;
     Object.keys(openSeasons).forEach((k) => { delete openSeasons[k]; });
+    list.forEach((s) => {
+      if (s.episodes > 0) openSeasons[s.number] = true;
+    });
     seasonListEl.innerHTML = list.map(seasonItemHtml).join('');
     seasonSectionEl.hidden = false;
+    list.forEach((s) => {
+      if (s.episodes > 0) {
+        loadEpisodes(s.number, seasonListEl.querySelector('#season-eps-' + s.number));
+      }
+    });
   }
   function setSeasonLog(n, entry) {
     const clean = normalizeSeasonEntry(entry);
