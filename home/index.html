@@ -48,11 +48,11 @@
       align-content: start;
     }
     .paper-lead {
-      grid-template-columns: 1fr 1.25fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
       padding: 10px 0 18px;
     }
     .paper-story {
-      grid-template-columns: 42% 1fr;
+      grid-template-columns: 42% minmax(0, 1fr);
       column-gap: 14px;
       padding: 14px 0 16px;
       border-top: 1px solid #1e2a3e;
@@ -71,6 +71,9 @@
       display: block;
       align-self: start;
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      height: auto;
       aspect-ratio: 4 / 3;
       object-fit: cover;
       border-radius: 4px;
@@ -81,6 +84,7 @@
       grid-column: 2;
       grid-row: 2;
       aspect-ratio: 16 / 10;
+      max-height: min(52vh, 380px);
     }
     .paper-lead .paper-body {
       grid-column: 1;
@@ -227,7 +231,7 @@
         display: none;
       }
       .paper-lead {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .paper-lead .paper-img,
       .paper-lead .paper-body {
@@ -1083,6 +1087,7 @@ showCopied();
           if (!lead) a.appendChild(el('p', 'paper-kicker', (item.sectionName === 'Television & radio' ? 'Television & cinema' : item.sectionName) || 'News'));
           var img = el('img', 'paper-img');
           img.setAttribute('data-src', item.fields.thumbnail);
+          img.addEventListener('error', function () { img.removeAttribute('src'); });
           img.alt = '';
           img.decoding = 'async';
           var body = el('div', 'paper-body');
