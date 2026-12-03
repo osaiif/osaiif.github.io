@@ -15,10 +15,16 @@
   <link rel="preconnect" href="https://content.guardianapis.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Stack+Sans+Headline:wght@400&display=swap" rel="stylesheet">
   <style>
-    .hero-cta,
-    .hero-cta:hover {
-      background: #ffffff;
-      color: #000000;
+    #hero-carousel {
+      width: 100%;
+      height: 52px;
+      margin: 0;
+      transform: none;
+      overflow: visible;
+      background-color: #0b121e;
+    }
+    @media (min-width: 1024px) {
+      #hero-carousel { height: 76px; }
     }
     .page-content {
       width: 100%;
@@ -360,8 +366,6 @@
 </head>
 <body>
   <div id="hero-carousel" class="hero-carousel">
-    <div class="hero-skeleton js-hero-skeleton"></div>
-    <div class="hero-mask"></div>
     <form class="group floating-search -centered" id="home-search-form" action="/search/" method="get">
       <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24">
         <path d="M21.53 20.47l-3.66-3.66C19.19 15.37 20 13.28 20 11c0-4.97-4.03-9-9-9s-9 4.03-9 9 4.03 9 9 9c2.28 0 4.37-.81 6.04-2.13l3.66 3.66c.14.14.33.21.53.21s.39-.07.53-.21c.29-.29.29-.77 0-1.06zM11 18c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7z"></path>
@@ -396,21 +400,6 @@
         <text x="50" y="50" font-family="Arial, sans-serif" font-size="76" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="currentColor">t</text>
       </svg>
     </a>
-    <div id="hero-content" class="hero-content">
-      <div class="hero-eyebrow">
-        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 11-14h-7l1-6z"/></svg>
-        <span>Trending this week</span>
-      </div>
-      <h1 id="hero-title" class="hero-title numbers" style="font-family: var(--font-text);"></h1>
-      <div id="hero-meta" class="hero-meta"></div>
-      <p id="hero-overview" class="hero-overview"></p>
-      <div class="hero-actions">
-        <a id="hero-cta" href="#" class="hero-cta">
-          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          <span>View show</span>
-        </a>
-      </div>
-    </div>
   </div>
   <div class="page-content">
     <div id="rows-mount"></div>
@@ -715,7 +704,6 @@ showCopied();
         });
       }
       var POSTER_BASE = 'https://image.tmdb.org/t/p/w342';
-      var BACKDROP_BASE = 'https://image.tmdb.org/t/p/w1280';
       var STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01z"/></svg>';
       function escapeHtml(str) {
         var div = document.createElement('div');
@@ -727,68 +715,6 @@ showCopied();
       }
       function fetchTmdb(path, params, prio) {
         return tmdbFetch(path, params, undefined, prio).then(function (data) { return data.results || []; });
-      }
-      var heroEl = document.getElementById('hero-carousel');
-      var heroSkeleton = heroEl.querySelector('.js-hero-skeleton');
-      var heroContent = document.getElementById('hero-content');
-      var heroTitle = document.getElementById('hero-title');
-      var heroMeta = document.getElementById('hero-meta');
-      var heroOverview = document.getElementById('hero-overview');
-      var heroCta = document.getElementById('hero-cta');
-      var heroSlides = [];
-      var heroShows = [];
-      var heroIndex = 0;
-      var heroTimer = null;
-      var HERO_INTERVAL = 6500;
-      function buildHero(shows) {
-        heroShows = shows.filter(function (s) { return s.backdrop_path; }).slice(0, 5);
-        if (!heroShows.length) return;
-        heroShows.forEach(function (show, i) {
-          var slide = document.createElement('div');
-          slide.className = 'hero-slide';
-          slide.style.backgroundImage = 'url("' + BACKDROP_BASE + show.backdrop_path + '")';
-          heroEl.insertBefore(slide, heroEl.querySelector('.hero-mask'));
-          heroSlides.push(slide);
-        });
-        heroSkeleton.style.display = 'none';
-        goToHero(0);
-        startHeroTimer();
-        heroEl.addEventListener('mouseenter', stopHeroTimer);
-        heroEl.addEventListener('mouseleave', startHeroTimer);
-      }
-      function goToHero(i, userTriggered) {
-        heroIndex = i;
-        heroSlides.forEach(function (s, idx) { s.classList.toggle('-active', idx === i); });
-        heroContent.classList.remove('-visible');
-        var show = heroShows[i];
-        window.setTimeout(function () {
-          heroTitle.textContent = show.name || 'Untitled';
-          var metaParts = [];
-          var year = yearFromDate(show.first_air_date);
-          if (year) metaParts.push('<span class="numbers">' + year + '</span>');
-          if (show.vote_average) {
-            metaParts.push('<span class="hero-rating">' + STAR_SVG + (show.vote_average / 2).toFixed(1) + '</span>');
-          }
-          heroMeta.innerHTML = metaParts.join('<span class="hero-meta-dot">·</span>');
-          heroOverview.textContent = show.overview || '';
-          heroCta.href = '/show/?id=' + show.id;
-          heroContent.classList.add('-visible');
-        }, 300);
-        if (userTriggered) {
-          stopHeroTimer();
-          startHeroTimer();
-        }
-      }
-      function startHeroTimer() {
-        stopHeroTimer();
-        if (heroShows.length < 2) return;
-        heroTimer = window.setInterval(function () {
-          goToHero((heroIndex + 1) % heroShows.length);
-        }, HERO_INTERVAL);
-      }
-      function stopHeroTimer() {
-        if (heroTimer) window.clearInterval(heroTimer);
-        heroTimer = null;
       }
       var rowsMount = document.getElementById('rows-mount');
       var HIDDEN_GENRES = [10763, 10764, 10766, 10767];
@@ -883,8 +809,8 @@ showCopied();
         return detail.number_of_episodes + (detail.number_of_episodes === 1 ? ' ep' : ' eps');
       }
       var ROWS = [
-        { pills: true },
         { news: true, title: 'News' },
+        { pills: true },
         { title: 'Trending This Week', path: '/trending/tv/week', ranked: true },
         { title: 'Popular Shows', path: '/tv/popular' },
         { title: 'Short Binges', path: discoverPath('with_status=3&sort_by=popularity.desc&vote_average.gte=7.3&vote_count.gte=200'), pages: 2, enrich: shortCheck, min: 5, posterOnly: true, hideGenres: true, shuffle: true },
@@ -1121,10 +1047,6 @@ showCopied();
         }
       }
       var trendingRequest = trendingList.then(function (shows) { return dropExcluded(shows, 0); });
-      trendingRequest.then(buildHero).catch(function (err) {
-        console.error('Hero load failed:', err);
-        heroSkeleton.style.display = 'none';
-      });
       function buildNewsRow(rowDef) {
         var section = document.createElement('section');
         section.className = 'discover-row';
