@@ -22,6 +22,7 @@
       transform: none;
       overflow: visible;
       background-color: #0b121e;
+      border-bottom: 1px solid #1e2a3e;
     }
     @media (min-width: 1024px) {
       #hero-carousel { height: 76px; }
@@ -194,6 +195,7 @@
       height: 12px;
     }
     .discover-row.-pills {
+      margin-top: 12px;
       margin-bottom: 10px;
     }
     @media (max-width: 720px) {
@@ -286,16 +288,6 @@
     }
     .discover-row.-pills .pill-strip {
       padding-left: 0;
-    }
-    @media (max-width: 640px) {
-      .discover-row.-pills {
-        margin-top: 16px;
-      }
-    }
-    @media (max-width: 420px) {
-      .discover-row.-pills {
-        margin-top: 28px;
-      }
     }
     @media (min-width: 1024px) {
       .guide-grid {
@@ -809,8 +801,8 @@ showCopied();
         return detail.number_of_episodes + (detail.number_of_episodes === 1 ? ' ep' : ' eps');
       }
       var ROWS = [
-        { news: true, title: 'News' },
         { pills: true },
+        { news: true, title: 'News' },
         { title: 'Trending This Week', path: '/trending/tv/week', ranked: true },
         { title: 'Popular Shows', path: '/tv/popular' },
         { title: 'Short Binges', path: discoverPath('with_status=3&sort_by=popularity.desc&vote_average.gte=7.3&vote_count.gte=200'), pages: 2, enrich: shortCheck, min: 5, posterOnly: true, hideGenres: true, shuffle: true },
@@ -1088,7 +1080,7 @@ showCopied();
         function buildStory(item, lead) {
           var a = el('a', lead ? 'paper-lead' : 'paper-story');
           a.href = window.tvboxNews.articleUrl(item);
-          a.appendChild(el('p', 'paper-kicker', (item.sectionName === 'Television & radio' ? 'Television & cinema' : item.sectionName) || 'News'));
+          if (!lead) a.appendChild(el('p', 'paper-kicker', (item.sectionName === 'Television & radio' ? 'Television & cinema' : item.sectionName) || 'News'));
           var img = el('img', 'paper-img');
           img.setAttribute('data-src', item.fields.thumbnail);
           img.alt = '';
@@ -1126,7 +1118,7 @@ showCopied();
         }
         function skelStory(lead) {
           var box = el('div', lead ? 'paper-lead' : 'paper-story');
-          box.appendChild(el('p', 'paper-kicker', '\u00a0'));
+          if (!lead) box.appendChild(el('p', 'paper-kicker', '\u00a0'));
           var img = el('div', 'paper-img paper-skel');
           var body = el('div', 'paper-body');
           body.appendChild(skelLines('head', lead ? 3 : 2));
