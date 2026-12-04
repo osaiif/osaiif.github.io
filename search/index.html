@@ -28,29 +28,35 @@
       display: flex;
       gap: 0.7rem;
       padding: 0.45rem;
-      border-radius: 10px;
+      border-radius: 0;
       align-items: flex-start;
       text-decoration: none;
       color: inherit;
+      background: none;
+      box-shadow: none;
       border: 1px solid transparent;
       width: 300px;
       box-sizing: border-box;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
     #results-container .result-item:hover,
     #results-container .result-item:focus-visible {
       background-color: rgba(255, 255, 255, 0.05);
       border-color: rgba(255, 255, 255, 0.08);
-      transform: translateY(-1px);
+      transform: none;
+      box-shadow: none;
+    }
+    #results-container .result-item:hover .title {
+      color: #ffffff;
     }
     #results-container .poster {
       width: 56px;
       height: 84px;
       flex-shrink: 0;
       object-fit: cover;
-      border-radius: 6px;
+      border-radius: 0;
       background-color: rgba(255, 255, 255, 0.06);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+      box-shadow: none;
     }
     #results-container .details {
       display: flex;
@@ -147,10 +153,10 @@
       justify-content: center;
       width: 56px;
       height: 56px;
-      border-radius: 50%;
+      border-radius: 0;
       overflow: hidden;
       background-color: #191f29;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+      box-shadow: none;
     }
     #results-container .person-photo img {
       position: absolute;
