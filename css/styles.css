@@ -220,16 +220,16 @@ body.profile-page .backdropmask{background:linear-gradient(to bottom,rgba(11,18,
 .show-seasons[hidden]{display:none}
 .show-seasons .section-heading{margin-top:0;padding-bottom:6px;margin-bottom:12px}
 .season-list{display:flex;flex-direction:column;gap:10px}
-.season-row{display:flex;align-items:center;gap:14px;min-width:0;padding:10px;border:1px solid #1e2a3e;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.035),rgba(255,255,255,0.012));transition:border-color 0.2s ease,background-color 0.2s ease}
-@media (hover:hover) and (pointer:fine){.season-row:hover{border-color:#30405a;background-color:rgba(255,255,255,0.03)}}
-.season-poster{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:84px;border-radius:6px;overflow:hidden;background-color:#191f29;box-shadow:0 2px 10px rgba(0,0,0,0.35)}
-.season-poster img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;border-radius:6px}
+.season-row{display:flex;align-items:center;gap:14px;min-width:0;padding:10px;border:1px solid #1e2a3e;border-radius:0;background-color:#111a29;transition:border-color 0.2s ease,background-color 0.2s ease}
+@media (hover:hover) and (pointer:fine){.season-row:hover{border-color:#30405a;background-color:#142033}}
+.season-poster{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:84px;border-radius:0;overflow:hidden;background-color:#191f29}
+.season-poster img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;border-radius:0}
 .season-poster-num{font-size:1.3rem;color:#505a6b}
 .season-poster.-has-img .season-poster-num{visibility:hidden}
 .season-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .season-head{display:flex;align-items:center;gap:8px;min-width:0}
 .season-name{flex:0 1 auto;min-width:0;margin:0;font-size:15px;font-weight:600;color:#fff;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}
-.season-status{flex:none;padding:2px 8px;border:1px solid #1e2a3e;border-radius:999px;background-color:rgba(255,255,255,0.03);color:#a2acbe;font-size:10px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;white-space:nowrap}
+.season-status{flex:none;padding:2px 8px;border:1px solid #1e2a3e;border-radius:0;background-color:transparent;color:#a2acbe;font-size:10px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;white-space:nowrap}
 .season-status.-watched{background-color:#ffffff;border-color:#ffffff;color:#0b121e}
 .season-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:#8490a4;font-size:12.5px}
 .season-meta-dot{color:#30405a}
@@ -254,12 +254,12 @@ body.profile-page .backdropmask{background:linear-gradient(to bottom,rgba(11,18,
 }
 .season-item{display:flex;flex-direction:column;min-width:0}
 .season-item.-open > .season-row{border-color:#30405a}
-.season-eps{margin-top:6px;border:1px solid #1e2a3e;border-radius:12px;background-color:rgba(255,255,255,0.015);overflow:hidden}
+.season-eps{margin-top:0;border:1px solid #1e2a3e;border-top:0;border-radius:0;background-color:#0b121e;overflow:hidden}
 .season-eps[hidden]{display:none}
 .ep-list{list-style:none;margin:0;padding:0}
 .ep-item{display:flex;align-items:center;gap:10px;min-width:0;padding:8px}
 .ep-item + .ep-item{border-top:1px solid #1e2a3e}
-.ep-thumb{position:relative;flex:none;width:96px;aspect-ratio:16 / 9;border-radius:6px;overflow:hidden;background-color:#191f29}
+.ep-thumb{position:relative;flex:none;width:96px;aspect-ratio:16 / 9;border-radius:0;overflow:hidden;background-color:#191f29}
 .ep-thumb img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .ep-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .ep-head{display:flex;align-items:baseline;gap:6px;min-width:0}
@@ -269,7 +269,7 @@ body.profile-page .backdropmask{background:linear-gradient(to bottom,rgba(11,18,
 .ep-meta-dot{color:#30405a}
 .ep-rating{color:#ffffff;font-weight:600}
 .ep-status{padding:14px;text-align:center;color:#8490a4;font-size:12.5px}
-.ep-retry{font-family:var(--font-text);font-size:12px;font-weight:600;color:#b3c2db;background:transparent;border:1px solid #30405a;border-radius:8px;padding:4px 10px;margin-left:10px;cursor:pointer}
+.ep-retry{font-family:var(--font-text);font-size:12px;font-weight:600;color:#b3c2db;background:transparent;border:1px solid #30405a;border-radius:0;padding:4px 10px;margin-left:10px;cursor:pointer}
 @media (hover:hover) and (pointer:fine){.ep-retry:hover{color:#ffffff;border-color:#ffffff}}
 @media (prefers-reduced-motion:no-preference){.season-eps:not([hidden]){animation:season-eps-in 0.2s ease both}}
 @keyframes season-eps-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}

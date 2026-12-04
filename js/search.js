@@ -1060,7 +1060,9 @@
               return;
             }
             setStatus('');
-            resultsContainer.innerHTML = '<p class="no-results">No results for “' + escapeHtml(query) + '”' + (isFiltering() ? ' with these filters' : '') + '</p>';
+            var emptyFiltered = isFiltering();
+            filtersEl.classList.toggle('-empty', emptyFiltered);
+            resultsContainer.innerHTML = '<div class="no-results-wrap">' + (emptyFiltered ? '<button type="button" class="no-results-reset" id="f-reset-empty">Reset</button>' : '') + '<p class="no-results">No results for “' + escapeHtml(query) + '”</p></div>';
             updateFooter();
             return;
           }
@@ -1106,6 +1108,7 @@
     correctedTo = '';
     correctionTried = false;
     clearResults();
+    filtersEl.classList.remove('-empty');
     updateFooter();
     renderTabs();
     renderFilters();
@@ -1144,6 +1147,9 @@
       syncField(filterEls[key]);
       startSearch();
     });
+  });
+  resultsContainer.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'f-reset-empty') filterResetEl.click();
   });
   filterResetEl.addEventListener('click', function () {
     filters = { genre: '', year: '', country: '', lang: '', rating: '' };
