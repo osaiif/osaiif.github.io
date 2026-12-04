@@ -2,89 +2,191 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>List editor</title>
+<title>Editor</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#14181c;--panel:#1c2228;--line:#2c3440;--text:#e8edf2;--muted:#9ab;--accent:#00c030;--bad:#ff6b6b}
+:root{--bg:#0b121e;--s1:#131b2a;--s2:#1a2436;--line:#1e2a3e;--line2:#30405a;--text:#eaeef5;--soft:#b3c2db;--muted:#8490a4;--accent:#4d8eff;--accent2:#29a6ff;--bad:#ff6b6b;--ok:#3ecf8e;--warn:#f5c542}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{padding:16px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-h1{font-size:18px;margin:0}
-h2{font-size:15px;margin:0 0 10px}
-main{max-width:960px;margin:0 auto;padding:16px;display:grid;gap:16px}
-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-button,select,input,textarea{font:inherit;color:var(--text);background:#0e1216;border:1px solid var(--line);border-radius:6px;padding:7px 10px}
-button{cursor:pointer;background:var(--panel)}
-button:hover{border-color:var(--muted)}
-button.on,button.primary{background:var(--accent);border-color:var(--accent);color:#04140a;font-weight:600}
-button:disabled{opacity:.4;cursor:not-allowed}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body.noscroll{overflow:hidden}
+h2{font-size:22px;margin:0;font-weight:700}
+h3{font-size:15px;margin:0 0 10px;font-weight:600}
+a{color:var(--accent2)}
+button,select,input,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:8px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 input,select{min-width:0}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:flex-end}
-.row>input,.row>.grow{flex:1 1 160px}
-label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
-label input,label select{width:100%}
-.card{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;background:#171c21}
-.card .row:last-child{margin-bottom:0}
-.card input[data-f=title]{font-weight:600}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
-.chips input{flex:1 1 180px}
-.errors{color:var(--bad);margin:0 0 10px;padding-left:18px}
-.errors:empty{display:none}
-#outText{width:100%;min-height:200px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}
-.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-a{color:var(--accent)}
+button{cursor:pointer;background:var(--s2);font-weight:500;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--soft)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.primary:hover{background:#6aa0ff;border-color:#6aa0ff}
+button.ghost{background:transparent}
+button.danger{background:transparent;border-color:#5a2a33;color:var(--bad)}
+button.danger:hover{background:#2a1419;border-color:var(--bad)}
+textarea{width:100%;resize:vertical}
+.top{position:sticky;top:0;z-index:20;background:rgba(11,18,30,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:700;font-size:17px;flex:none}
+.brand img{width:30px;height:30px;object-fit:contain;border-radius:6px}
+#lockBtn{margin-left:auto;flex:none}
+#tabs{display:flex;gap:4px;overflow-x:auto;flex:1 1 auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{background:transparent;border:0;color:var(--muted);padding:8px 14px;border-radius:999px;white-space:nowrap}
+#tabs button:hover{color:var(--text)}
+#tabs button.on{background:rgba(255,255,255,.1);color:#fff}
+#tabs i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-left:7px;vertical-align:middle}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 150px}
+.status{font-size:13px;color:var(--muted);margin-bottom:14px}
+.status.bad{color:var(--bad)}
+.pagehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.grow{flex:1 1 auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .muted{color:var(--muted);font-size:13px}
-.warn{color:#f5c542;font-size:13px}
-.lock{max-width:460px;margin:30px auto 0}
-.lock form{display:grid;gap:10px}
-.lock ol{margin:0 0 6px;padding-left:20px;color:var(--muted);font-size:13px}
-.lock input{width:100%}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--accent);color:#04140a;padding:8px 16px;border-radius:20px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
-#toast.show{opacity:1}
-details{margin-top:12px}
-code{background:#0e1216;padding:1px 5px;border-radius:4px}
-.sticky{position:sticky;bottom:0;z-index:5}
+.note{color:var(--warn);font-size:13px;margin-bottom:14px}
+.box{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.box input,.box select{width:100%}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:10px}
+.lab{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.lab input,.lab select,.lab textarea{width:100%;text-transform:none;letter-spacing:0;font-size:15px;color:var(--text)}
+.seg{display:inline-flex;gap:4px;background:var(--s1);border:1px solid var(--line);padding:4px;border-radius:12px;max-width:100%;overflow-x:auto;margin-bottom:14px}
+.seg button{background:transparent;border:0;padding:8px 16px;border-radius:9px;color:var(--soft);white-space:nowrap}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+.seg em{font-style:normal;opacity:.65;margin-left:6px;font-size:13px}
+.subtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;scrollbar-width:thin}
+.chip{background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--soft);white-space:nowrap;flex:none}
+.chip.on{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff;font-weight:600}
+.chip em{font-style:normal;opacity:.6;margin-left:6px;font-size:12px}
+.toolbar{margin-bottom:16px}
+.toolbar input{width:100%;max-width:340px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:16px 14px}
+.tile{display:block;text-align:left;padding:0;background:none;border:0;color:var(--text);min-width:0}
+.tile:hover{border:0}
+.pz{position:relative;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--s2);border:1px solid var(--line);flex:none}
+.pz img{width:100%;height:100%;object-fit:cover;display:block}
+.tile:hover .pz{border-color:var(--accent);box-shadow:0 0 0 2px rgba(77,142,255,.35)}
+.bd{position:absolute;font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(11,18,30,.85);color:#fff;line-height:1.5}
+.bd.r{left:6px;bottom:6px}
+.bd.y{right:6px;top:6px;color:var(--accent2)}
+.nm{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.tile .nm{margin-top:7px;white-space:nowrap}
+.empty{color:var(--muted);padding:40px 0;text-align:center}
+.jlist{display:grid;gap:8px}
+.jrow{display:flex;align-items:center;gap:12px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.jrow .n{width:28px;text-align:center;color:var(--muted);font-weight:700;flex:none}
+.jrow .pz{width:44px;border-radius:5px}
+.jrow .info{flex:1 1 auto;min-width:0}
+.jrow .nm{white-space:nowrap}
+.jrow .acts{display:flex;gap:6px;flex:none}
+.jrow .acts button{padding:7px 11px}
+.res{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.res:first-child{border-top:0}
+.res .pz{width:46px;border-radius:5px}
+.res .rt{flex:1 1 auto;min-width:0}
+.res .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.res .acts button{padding:7px 12px}
+.ok{color:var(--ok);font-weight:600;font-size:14px}
+.favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.fav{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.fav .fh{display:flex;gap:12px}
+.fav .pz{width:72px}
+.fav .ff{flex:1 1 auto;display:grid;gap:6px;min-width:0}
+.fav .ff input{width:100%}
+.fav .no{position:absolute;left:6px;top:6px}
 .posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
-.posters button{padding:0;border:2px solid var(--line);border-radius:6px;overflow:hidden;line-height:0;background:#0e1216}
-.posters button.on{border-color:var(--accent)}
+.posters button,.backs button{padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;line-height:0;background:var(--bg)}
+.posters button.on,.backs button.on{border-color:var(--accent)}
 .posters img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
 .backs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:8px}
-.backs button{padding:0;border:2px solid var(--line);border-radius:6px;overflow:hidden;line-height:0;background:#0e1216}
-.backs button.on{border-color:var(--accent)}
 .backs img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.tallprev{width:100%;max-width:200px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;display:block}
-.bnprev{width:100%;max-width:640px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block}
-.thumb{width:46px;height:69px;object-fit:cover;border-radius:4px;flex:none;background:#0e1216}
+.tallprev{width:100%;max-width:200px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;display:block}
+.bnprev{width:100%;max-width:640px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}
+.pad{padding:6px 0}
+.warn{color:var(--warn);font-size:13px}
+.lock{max-width:440px;margin:40px auto 0;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:24px}
+.lock .logo{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto 14px}
+.lock h2{text-align:center;margin-bottom:16px}
+.lock form{display:grid;gap:10px}
+.lock input{width:100%}
+.lock ol{margin:0 0 14px;padding-left:20px;color:var(--muted);font-size:13px}
+.lock details{margin-top:14px}
+code{background:var(--bg);padding:1px 6px;border-radius:5px}
+.savebar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(960px,calc(100% - 24px));z-index:30;background:rgba(19,27,42,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line2);border-radius:16px;padding:10px 12px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.errors{color:var(--bad);margin:0 0 8px;padding-left:18px;font-size:13px;max-height:110px;overflow:auto}
+.errors:empty{display:none}
+.savebar .row{flex-wrap:nowrap}
+#saveNote{flex:1 1 auto;font-size:13px;color:var(--muted);min-width:0}
+#saveNote.bad{color:var(--bad)}
+#saveNote.dirty{color:var(--warn)}
+#saveBtn{padding:9px 24px;flex:none}
+.savebar details{margin-top:8px}
+.savebar summary{cursor:pointer;color:var(--muted);font-size:13px}
+#outText{margin-top:8px;min-height:120px;max-height:200px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:calc(100% - 32px);text-align:center}
+#toast.show{opacity:1}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(5,9,16,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{width:100%;max-width:580px;max-height:calc(100dvh - 32px);overflow:auto;background:var(--s1);border:1px solid var(--line2);border-radius:18px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.mh{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px}
+.mh .pz{width:84px}
+.mh .mt{flex:1 1 auto;min-width:0}
+.mh .nm{font-size:20px;font-weight:700;white-space:normal}
+.mh .x{padding:4px 12px;font-size:22px;line-height:1.2;background:transparent;border:0;color:var(--muted)}
+.field{margin-bottom:16px}
+.field>.lt{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts .chip{padding:6px 13px}
+.opts .chip.star{min-width:46px;text-align:center}
+.yrow{display:flex;gap:8px;margin-bottom:8px}
+.yrow input{flex:0 1 130px}
+.mf{display:flex;gap:10px;justify-content:space-between;margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
+@media (max-width:640px){
+.bar{flex-wrap:wrap;gap:8px}
+#tabs{order:3;flex:1 1 100%}
+.brand span{display:none}
+.grid{grid-template-columns:repeat(3,1fr);gap:14px 10px}
+.favs{grid-template-columns:1fr}
+.modal{align-items:flex-end;padding:0}
+.sheet{max-width:none;border-radius:18px 18px 0 0;max-height:92dvh}
+.jrow .acts .ed{display:none}
+#toast{bottom:110px}
+}
 </style>
 </head>
 <body>
-<header>
-<h1>List editor</h1>
+<header class="top">
+<div class="bar">
+<a class="brand" href="/"><img src="/assets/logo.webp" alt=""><span>Editor</span></a>
 <nav id="tabs" hidden></nav>
+<button id="lockBtn" class="ghost" hidden>Lock</button>
+</div>
 </header>
 <main>
-<section class="panel lock" id="lock"></section>
-<div id="app" hidden style="display:grid;gap:16px">
-<div class="panel"><span id="status" class="muted">Loading...</span></div>
-<section class="panel" id="editor"></section>
-<section class="panel sticky" id="savebar">
+<section class="lock" id="lock"></section>
+<div id="app" hidden>
+<div id="status" class="status">Loading...</div>
+<section id="editor"></section>
+</div>
+</main>
+<section class="savebar" id="savebar" hidden>
 <ul class="errors" id="errors"></ul>
-<div class="actions">
+<div class="row">
+<span id="saveNote">No changes yet.</span>
 <button id="saveBtn" class="primary" disabled>Save</button>
-<span id="saveNote" class="muted">No changes yet.</span>
-<button id="lockBtn" style="margin-left:auto">Lock</button>
 </div>
 <details>
-<summary class="muted">Preview file that will be saved</summary>
+<summary>Preview file that will be saved</summary>
 <textarea id="outText" readonly spellcheck="false"></textarea>
 </details>
 </section>
+<div id="modal" class="modal" hidden>
+<div class="sheet" role="dialog" aria-modal="true" id="sheet"></div>
 </div>
-</main>
 <div id="toast"></div>
 <script>
 (function () {
@@ -92,6 +194,8 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
   var API = 'https://api.github.com/repos/' + OWNER_REPO + '/contents/';
   var TMDB_KEY = '6cb6e1dc603bc65ffb6198489d5bc5b7';
   var TITLE_PREFIX = 'tvbox:title1:';
+  var POSTER_PREFIX = 'tvbox:poster2:';
+  var POSTER_RE = /^\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/;
   var VAULT = 'listEditorVault';
   var META = {
     shows: { file: 't.js', global: 'SHOWS', label: 'Shows' },
@@ -102,18 +206,23 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
   };
   var KEYS = ['shows', 'favs', 'bio', 'banner', 'about'];
   var LISTS = [['', 'Watched'], ['watchlist', 'Watchlist'], ['dnf', 'DNF']];
+  var VIEWS = [['watched', 'Watched', ''], ['watchlist', 'Watchlist', 'watchlist'], ['dnf', 'DNF', 'dnf'], ['journal', 'Journal', null]];
   var RATINGS = ['', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5'];
   var state = { shows: [], favs: [], bio: '', banner: '', about: { wide: '', tall: '' }, loaded: {}, sha: {}, note: {}, dirty: {} };
   var token = '';
   var tab = 'shows';
-  var filter = 'all';
+  var view = 'watched';
+  var sub = 'all';
+  var jyear = '';
   var query = '';
+  var editing = null;
+  var mode = '';
   var saving = false;
   var toastTimer = 0;
   var titleMap = {};
-  var titleSeen = {};
-  var titleQueue = [];
-  var titleActive = 0;
+  var metaSeen = {};
+  var metaQueue = [];
+  var metaActive = 0;
   function $(id) { return document.getElementById(id); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -123,7 +232,7 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
   }
   function b64(buf) {
     var b = new Uint8Array(buf);
@@ -181,6 +290,8 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
       });
     });
   }
+  function validImdb(v) { return /^tt\d+$/.test(v); }
+  function validYear(s) { return /^(19|20)\d\d$/.test(s.j.trim()); }
   function normShow(s) {
     var id = String(s.id || s.imdb || '');
     var r = s.r != null ? s.r : s.rating;
@@ -191,8 +302,7 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
       r: r == null ? '' : String(r),
       j: j == null ? '' : String(j),
       list: s.list || '',
-      seasons: Array.isArray(s.seasons) ? s.seasons.join(',') : '',
-      wasJ: j != null && String(j) !== ''
+      seasons: Array.isArray(s.seasons) ? s.seasons.join(',') : ''
     };
   }
   function cachedTitle(id) {
@@ -206,41 +316,64 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
     }
     return titleMap[id] || '';
   }
+  function nameOf(s) { return titleOf(s) || s.id.trim() || 'Untitled'; }
+  function cachedPoster(id) {
+    try {
+      var raw = localStorage.getItem(POSTER_PREFIX + id);
+      if (!raw) return '';
+      var o = JSON.parse(raw);
+      return o && typeof o.p === 'string' && POSTER_RE.test(o.p) ? o.p : '';
+    } catch (e) { return ''; }
+  }
+  function storePoster(id, path) {
+    if (!POSTER_RE.test(path || '')) return;
+    try { localStorage.setItem(POSTER_PREFIX + id, JSON.stringify({ p: path, t: Date.now() })); } catch (e) {}
+  }
+  function posterHtml(id) {
+    var p = validImdb(id) ? cachedPoster(id) : '';
+    return p ? '<img loading="lazy" src="https://image.tmdb.org/t/p/w342' + p + '" alt="">' : '';
+  }
   function paintTitle(id, name) {
     var els = document.querySelectorAll('[data-t="' + id + '"]');
     for (var i = 0; i < els.length; i++) els[i].textContent = name;
+  }
+  function paintPoster(id, path) {
+    var els = document.querySelectorAll('[data-pw="' + id + '"]');
+    for (var i = 0; i < els.length; i++) {
+      var im = els[i].querySelector('img');
+      if (im) { im.src = 'https://image.tmdb.org/t/p/w342' + path; continue; }
+      var n = document.createElement('img');
+      n.alt = '';
+      n.src = 'https://image.tmdb.org/t/p/w342' + path;
+      els[i].insertBefore(n, els[i].firstChild);
+    }
   }
   function rememberTitle(id, name) {
     titleMap[id] = name;
     try { localStorage.setItem(TITLE_PREFIX + id, name); } catch (e) {}
     paintTitle(id, name);
   }
-  function fetchName(id) {
-    fetch('https://api.themoviedb.org/3/find/' + encodeURIComponent(id) + '?external_source=imdb_id&api_key=' + TMDB_KEY)
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (d) {
-        var f = [].concat(d.tv_results || [], d.movie_results || [])[0];
-        var n = f && (f.name || f.title);
-        if (n) rememberTitle(id, n);
-      })
-      .catch(function () {})
-      .then(function () { titleActive--; pumpTitles(); });
+  function fetchMeta(id) {
+    findTmdb(id).then(function (m) {
+      if (m.name) rememberTitle(id, m.name);
+      if (m.poster) { storePoster(id, m.poster); paintPoster(id, m.poster); }
+    }).catch(function () {}).then(function () { metaActive--; pumpMeta(); });
   }
-  function pumpTitles() {
-    while (titleActive < 4 && titleQueue.length) {
-      titleActive++;
-      fetchName(titleQueue.shift());
+  function pumpMeta() {
+    while (metaActive < 4 && metaQueue.length) {
+      metaActive++;
+      fetchMeta(metaQueue.shift());
     }
   }
-  function fillTitles() {
+  function fillMeta() {
     state.shows.forEach(function (s) {
       var id = s.id.trim();
-      if (validImdb(id) && !titleOf(s) && !titleSeen[id]) {
-        titleSeen[id] = 1;
-        titleQueue.push(id);
+      if (validImdb(id) && (!titleOf(s) || !cachedPoster(id)) && !metaSeen[id]) {
+        metaSeen[id] = 1;
+        metaQueue.push(id);
       }
     });
-    pumpTitles();
+    pumpMeta();
   }
   function ingest(key, text) {
     var g = META[key].global;
@@ -248,7 +381,7 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
     if (key === 'shows') {
       if (!Array.isArray(data) || !data.length) throw new Error('No shows found in file');
       state.shows = data.map(normShow);
-      fillTitles();
+      fillMeta();
     } else if (key === 'favs') {
       if (!Array.isArray(data)) throw new Error('No favorites found in file');
       state.favs = data.map(function (f) {
@@ -287,121 +420,361 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
   function anyDirty() { return KEYS.some(function (k) { return state.dirty[k]; }); }
   function drawTabs() {
     $('tabs').innerHTML = KEYS.map(function (k) {
-      return '<button data-tab="' + k + '" class="' + (k === tab ? 'on' : '') + '">' + META[k].label + (state.dirty[k] ? ' *' : '') + '</button>';
+      return '<button data-tab="' + k + '" class="' + (k === tab ? 'on' : '') + '">' + META[k].label + (state.dirty[k] ? '<i></i>' : '') + '</button>';
     }).join('');
   }
-  function showsSkeleton() {
-    return '<div class="row"><h2 style="flex:1 1 auto;margin:0">Shows</h2><button data-act="reload">Reload</button></div>' +
-      '<div class="chips" id="chips"></div>' +
-      '<div class="panel" style="margin-bottom:12px"><h2>Search and add</h2>' +
-      '<div class="row"><input id="qs" placeholder="Search a show or movie..." autocomplete="off"></div>' +
-      '<div id="qsRes"></div>' +
-      '<div class="muted">Click a list button and it is added and saved right away.</div>' +
-      '<details><summary class="muted">Add by IMDb id instead</summary>' +
-      '<div class="row" style="margin-top:8px"><input id="addImdb" placeholder="IMDb id, e.g. tt1234567"><select id="addList">' +
-      LISTS.map(function (l) { return '<option value="' + l[0] + '">' + l[1] + '</option>'; }).join('') +
-      '</select><button class="primary" data-act="addShow">Add</button></div></details></div>' +
-      '<div id="cards"></div>';
+  function listOf(v) {
+    for (var i = 0; i < VIEWS.length; i++) if (VIEWS[i][0] === v) return VIEWS[i][2];
+    return '';
   }
-  function drawChips() {
-    var counts = { all: state.shows.length, '': 0, watchlist: 0, dnf: 0 };
-    state.shows.forEach(function (s) { counts[s.list] = (counts[s.list] || 0) + 1; });
-    var defs = [['all', 'All'], ['', 'Watched'], ['watchlist', 'Watchlist'], ['dnf', 'DNF']];
-    $('chips').innerHTML = defs.map(function (d) {
-      return '<button data-filter="' + d[0] + '" class="' + (filter === d[0] ? 'on' : '') + '">' + d[1] + ' (' + (counts[d[0]] || 0) + ')</button>';
-    }).join('') + '<input id="search" placeholder="Search title or id" value="' + esc(query) + '">';
+  function viewOfList(l) { return l === 'watchlist' ? 'watchlist' : l === 'dnf' ? 'dnf' : 'watched'; }
+  function listLabel(l) { return l === 'watchlist' ? 'Watchlist' : l === 'dnf' ? 'DNF' : 'Watched'; }
+  function inView(s) { return view === 'journal' ? validYear(s) : s.list === listOf(view); }
+  function rkey(s) { return s.r === '' ? 'u' : String(parseFloat(s.r)); }
+  function yearItems(y) {
+    return state.shows.filter(function (x) { return validYear(x) && x.j.trim() === y; });
   }
-  function showCard(s, i) {
-    return '<div class="card" data-i="' + i + '">' +
-      '<div class="row"><div class="grow" data-t="' + esc(s.id.trim()) + '" style="font-weight:600">' + esc(titleOf(s) || s.id || 'New show') + '</div><input data-f="id" value="' + esc(s.id) + '" style="flex:0 1 150px" aria-label="IMDb id"></div>' +
-      '<div class="row">' +
-      '<label>List<select data-f="list">' + LISTS.map(function (l) {
-        return '<option value="' + l[0] + '"' + (l[0] === s.list ? ' selected' : '') + '>' + l[1] + '</option>';
-      }).join('') + '</select></label>' +
-      '<label>Rating<select data-f="r">' + RATINGS.map(function (r) {
-        return '<option value="' + r + '"' + (r === s.r ? ' selected' : '') + '>' + (r === '' ? 'none' : r) + '</option>';
-      }).join('') + '</select></label>' +
-      '<label>Journal year<input data-f="j" inputmode="numeric" value="' + esc(s.j) + '"></label>' +
-      '<label>Seasons<input data-f="seasons" placeholder="e.g. 1,2" value="' + esc(s.seasons) + '"></label>' +
-      '<button data-act="del">Delete</button></div>' +
-      '</div>';
-  }
-  function drawCards() {
-    var q = query.trim().toLowerCase();
-    var html = '';
-    state.shows.forEach(function (s, i) {
-      if (filter !== 'all' && s.list !== filter) return;
-      if (q && (titleOf(s) + ' ' + s.id).toLowerCase().indexOf(q) === -1) return;
-      html += showCard(s, i);
+  function yearList() {
+    var seen = {};
+    var out = [];
+    state.shows.forEach(function (s) {
+      if (validYear(s) && !seen[s.j.trim()]) { seen[s.j.trim()] = 1; out.push(s.j.trim()); }
     });
-    $('cards').innerHTML = html || '<div class="muted">Nothing here.</div>';
+    return out.sort();
+  }
+  function place(s, year, before) {
+    var a = state.shows;
+    a.splice(a.indexOf(s), 1);
+    var at;
+    if (before) at = a.indexOf(before);
+    else {
+      var same = -1;
+      var less = -1;
+      var more = -1;
+      var watched = -1;
+      a.forEach(function (x, k) {
+        if (validYear(x)) {
+          var y = x.j.trim();
+          if (y === year) same = k;
+          else if (y < year) less = k;
+          else if (more < 0) more = k;
+        }
+        if (!x.list) watched = k;
+      });
+      at = same >= 0 ? same + 1 : less >= 0 ? less + 1 : more >= 0 ? more : watched + 1;
+    }
+    a.splice(at, 0, s);
+  }
+  function showsSkeleton() {
+    return '<div class="pagehead"><h2>Shows</h2><div class="grow"></div><button class="ghost" data-act="reload">Reload</button><button class="primary" data-act="openAdd">+ Add show</button></div>' +
+      '<div><div class="seg" id="views"></div></div><div class="subtabs" id="subs"></div><div class="toolbar" id="toolbar"></div><div id="grid"></div>';
+  }
+  function drawViews() {
+    var counts = { watched: 0, watchlist: 0, dnf: 0, journal: 0 };
+    state.shows.forEach(function (s) {
+      counts[viewOfList(s.list)]++;
+      if (validYear(s)) counts.journal++;
+    });
+    $('views').innerHTML = VIEWS.map(function (v) {
+      return '<button data-view="' + v[0] + '" class="' + (view === v[0] ? 'on' : '') + '">' + v[1] + '<em>' + counts[v[0]] + '</em></button>';
+    }).join('');
+  }
+  function chip(attr, val, label, count, on) {
+    return '<button class="chip' + (on ? ' on' : '') + '" ' + attr + '="' + esc(val) + '">' + label + '<em>' + count + '</em></button>';
+  }
+  function drawSubs() {
+    var box = $('subs');
+    if (view === 'journal') {
+      var ys = yearList();
+      if (ys.indexOf(jyear) === -1) jyear = ys.length ? ys[ys.length - 1] : '';
+      box.hidden = !ys.length;
+      box.innerHTML = ys.map(function (y) { return chip('data-jyear', y, y, yearItems(y).length, y === jyear); }).join('');
+      return;
+    }
+    var items = state.shows.filter(inView);
+    var counts = {};
+    items.forEach(function (s) { var k = rkey(s); counts[k] = (counts[k] || 0) + 1; });
+    var keys = Object.keys(counts).filter(function (k) { return k !== 'u'; }).sort(function (a, b) { return parseFloat(b) - parseFloat(a); });
+    if (sub !== 'all' && !counts[sub]) sub = 'all';
+    var html = chip('data-sub', 'all', 'All', items.length, sub === 'all');
+    if (counts.u) html += chip('data-sub', 'u', 'Not rated', counts.u, sub === 'u');
+    keys.forEach(function (k) { html += chip('data-sub', k, '&#9733; ' + k, counts[k], sub === k); });
+    box.hidden = keys.length === 0 && !counts.u;
+    box.innerHTML = html;
+  }
+  function drawToolbar() {
+    var box = $('toolbar');
+    if (view === 'journal') {
+      box.innerHTML = '<div class="muted">Top of the list is the show you watched first. Use the arrows to reorder, or open a show and choose what you watched it before.</div>';
+      return;
+    }
+    box.innerHTML = '<input id="search" placeholder="Search in ' + esc(listLabel(listOf(view))) + '..." value="' + esc(query) + '" autocomplete="off">';
+  }
+  function ratingBadge(s) {
+    return s.r === '' ? '' : '<span class="bd r">&#9733; ' + esc(String(parseFloat(s.r))) + '</span>';
+  }
+  function posterBox(s, extra) {
+    var id = s.id.trim();
+    return '<div class="pz" data-pw="' + esc(id) + '">' + posterHtml(id) + (extra || '') + '</div>';
+  }
+  function tile(s, i) {
+    var yb = view !== 'journal' && validYear(s) ? '<span class="bd y">' + esc(s.j.trim()) + '</span>' : '';
+    return '<button class="tile" data-act="edit" data-i="' + i + '">' + posterBox(s, ratingBadge(s) + yb) +
+      '<div class="nm" data-t="' + esc(s.id.trim()) + '">' + esc(nameOf(s)) + '</div></button>';
+  }
+  function drawGrid() {
+    var box = $('grid');
+    if (!box) return;
+    var html = '';
+    if (view === 'journal') {
+      var ys = yearItems(jyear);
+      html = ys.map(function (s, k) {
+        var i = state.shows.indexOf(s);
+        return '<div class="jrow" data-i="' + i + '"><div class="n">' + (k + 1) + '</div>' + posterBox(s, '') +
+          '<div class="info"><div class="nm" data-t="' + esc(s.id.trim()) + '">' + esc(nameOf(s)) + '</div><div class="muted">' + (s.r === '' ? 'Not rated' : '&#9733; ' + esc(String(parseFloat(s.r)))) + '</div></div>' +
+          '<div class="acts"><button data-act="jup" aria-label="Move up"' + (k === 0 ? ' disabled' : '') + '>&#9650;</button><button data-act="jdown" aria-label="Move down"' + (k === ys.length - 1 ? ' disabled' : '') + '>&#9660;</button><button class="ed" data-act="edit" data-i="' + i + '">Edit</button></div></div>';
+      }).join('');
+      box.innerHTML = html ? '<div class="jlist">' + html + '</div>' : '<div class="empty">No journal entries yet. Open a show and give it a journal year.</div>';
+      return;
+    }
+    var q = query.trim().toLowerCase();
+    state.shows.forEach(function (s, i) {
+      if (!inView(s)) return;
+      if (sub !== 'all' && rkey(s) !== sub) return;
+      if (q && (titleOf(s) + ' ' + s.id).toLowerCase().indexOf(q) === -1) return;
+      html += tile(s, i);
+    });
+    box.innerHTML = html ? '<div class="grid">' + html + '</div>' : '<div class="empty">Nothing here.</div>';
+  }
+  function drawShowsAll() {
+    if (tab !== 'shows' || !state.loaded.shows || !$('grid')) return;
+    drawViews();
+    drawSubs();
+    drawToolbar();
+    drawGrid();
+  }
+  function drawGridAndTabs() {
+    if (tab !== 'shows' || !state.loaded.shows || !$('grid')) return;
+    drawViews();
+    drawSubs();
+    drawGrid();
+  }
+  function sheetShow() {
+    $('modal').hidden = false;
+    document.body.classList.add('noscroll');
+  }
+  function closeModal() {
+    $('modal').hidden = true;
+    $('sheet').innerHTML = '';
+    document.body.classList.remove('noscroll');
+    editing = null;
+    mode = '';
+  }
+  function openEdit(s) {
+    editing = s;
+    mode = 'edit';
+    $('sheet').innerHTML = '<div class="mh" id="mhead"></div>' +
+      '<div class="field"><div class="lt">List</div><div class="opts" id="mlist"></div></div>' +
+      '<div class="field"><div class="lt">Rating</div><div class="opts" id="mrate"></div></div>' +
+      '<div class="field"><div class="lt">Journal year</div><div class="yrow"><input id="mj" data-m="j" inputmode="numeric" maxlength="4" placeholder="e.g. 2025" autocomplete="off"></div><div class="opts" id="mchips"></div><div id="morder" style="margin-top:12px"></div></div>' +
+      '<div class="fields"><label class="lab">Seasons<input id="mseasons" data-m="seasons" placeholder="e.g. 1,2" autocomplete="off"></label><label class="lab">IMDb id<input id="mid" data-m="id" placeholder="tt1234567" autocomplete="off"></label></div>' +
+      '<div class="mf"><button class="danger" data-act="mdel">Delete show</button><button class="primary" data-act="mclose">Done</button></div>';
+    $('mseasons').value = s.seasons;
+    $('mid').value = s.id;
+    refreshModal();
+    sheetShow();
+  }
+  function refreshModal() {
+    var s = editing;
+    if (!s || mode !== 'edit' || !$('mhead')) return;
+    var id = s.id.trim();
+    $('mhead').innerHTML = '<div class="pz" data-pw="' + esc(id) + '">' + posterHtml(id) + '</div><div class="mt"><div class="nm" data-t="' + esc(id) + '">' + esc(nameOf(s)) + '</div><div class="muted">' + esc(listLabel(s.list)) + (s.r === '' ? '' : ' &middot; &#9733; ' + esc(String(parseFloat(s.r)))) + (validYear(s) ? ' &middot; ' + esc(s.j.trim()) : '') + '</div></div><button class="x" data-act="mclose" aria-label="Close">&times;</button>';
+    $('mlist').innerHTML = LISTS.map(function (l) {
+      return '<button class="chip' + (l[0] === s.list ? ' on' : '') + '" data-mset="list" data-v="' + l[0] + '">' + l[1] + '</button>';
+    }).join('');
+    $('mrate').innerHTML = RATINGS.map(function (r) {
+      var on = r === '' ? s.r === '' : s.r !== '' && parseFloat(s.r) === parseFloat(r);
+      return '<button class="chip star' + (on ? ' on' : '') + '" data-mset="r" data-v="' + r + '">' + (r === '' ? 'None' : r) + '</button>';
+    }).join('');
+    var ys = yearList();
+    var cy = String(new Date().getFullYear());
+    if (ys.indexOf(cy) === -1) ys.push(cy);
+    ys.sort().reverse();
+    var cur = validYear(s) ? s.j.trim() : '';
+    $('mchips').innerHTML = ys.slice(0, 6).map(function (y) {
+      return '<button class="chip' + (y === cur ? ' on' : '') + '" data-mset="j" data-v="' + y + '">' + y + '</button>';
+    }).join('') + (s.j.trim() !== '' ? '<button class="chip" data-mset="j" data-v="">Clear</button>' : '');
+    if ($('mj').value !== s.j) $('mj').value = s.j;
+    var ord = '';
+    if (cur) {
+      var all = yearItems(cur);
+      var p = all.indexOf(s);
+      var others = all.filter(function (x) { return x !== s; });
+      var opts = '<option value="">Nothing, it is the last one I watched in ' + esc(cur) + '</option>' + others.map(function (o, k) {
+        return '<option value="' + k + '">#' + (all.indexOf(o) + 1) + ' ' + esc(nameOf(o)) + '</option>';
+      }).join('');
+      ord = '<label class="lab">I watched this just before<select id="mosel" data-mo="1">' + opts + '</select></label><div class="muted" style="margin-top:6px">Now #' + (p + 1) + ' of ' + all.length + ' in ' + esc(cur) + ', first watched at the top.</div>';
+      $('morder').innerHTML = ord;
+      $('mosel').value = p < all.length - 1 ? String(p) : '';
+    } else {
+      $('morder').innerHTML = s.j.trim() !== '' ? '<div class="warn">Journal year must be 4 digits, like 2025.</div>' : '';
+    }
+  }
+  function modalSet(f, v) {
+    var s = editing;
+    if (!s) return;
+    if (f === 'list') {
+      s.list = v;
+      toast('Moved to ' + listLabel(v));
+    } else if (f === 'r') {
+      s.r = v;
+    } else if (f === 'j') {
+      var old = validYear(s) ? s.j.trim() : '';
+      s.j = v.trim();
+      if (validYear(s) && s.j.trim() !== old) place(s, s.j.trim(), null);
+    } else if (f === 'seasons') {
+      s.seasons = v;
+    } else if (f === 'id') {
+      s.id = v;
+      fillMeta();
+    }
+    markDirty();
+    refreshModal();
+    drawGridAndTabs();
+  }
+  function modalOrder(v) {
+    var s = editing;
+    if (!s || !validYear(s)) return;
+    var y = s.j.trim();
+    var others = yearItems(y).filter(function (x) { return x !== s; });
+    place(s, y, v === '' ? null : others[Number(v)]);
+    markDirty();
+    refreshModal();
+    drawGridAndTabs();
+  }
+  function moveJournal(i, dir) {
+    var s = state.shows[i];
+    if (!s || !validYear(s)) return;
+    var ys = yearItems(s.j.trim());
+    var k = ys.indexOf(s);
+    var o = ys[k + dir];
+    if (!o) return;
+    var a = state.shows;
+    var x = a.indexOf(s);
+    var y = a.indexOf(o);
+    a[x] = o;
+    a[y] = s;
+    markDirty();
+    drawGrid();
+  }
+  function deleteShow() {
+    var s = editing;
+    if (!s) return;
+    if (!confirm('Delete "' + nameOf(s) + '"?')) return;
+    state.shows.splice(state.shows.indexOf(s), 1);
+    closeModal();
+    drawShowsAll();
+    markDirty();
+  }
+  function openAdd() {
+    editing = null;
+    mode = 'add';
+    $('sheet').innerHTML = '<div class="mh"><div class="mt"><div class="nm">Add a show or movie</div><div class="muted">Search, then pick a list. It is added and saved right away.</div></div><button class="x" data-act="mclose" aria-label="Close">&times;</button></div>' +
+      '<input id="qs" placeholder="Search a show or movie..." autocomplete="off" style="width:100%">' +
+      '<div id="qsRes" style="margin-top:10px"></div>' +
+      '<details style="margin-top:14px"><summary class="muted" style="cursor:pointer">Add by IMDb id instead</summary>' +
+      '<div class="row" style="margin-top:10px"><input id="addImdb" placeholder="IMDb id, e.g. tt1234567" style="flex:1 1 160px"><select id="addList">' +
+      LISTS.map(function (l) { return '<option value="' + l[0] + '">' + l[1] + '</option>'; }).join('') +
+      '</select><button class="primary" data-act="addShow">Add</button></div></details>';
+    sheetShow();
+    $('qs').focus();
   }
   function favsSkeleton() {
-    return '<div class="row"><h2 style="flex:1 1 auto;margin:0">Favorites</h2><button data-act="reload">Reload</button></div>' +
-      '<div class="warn" style="margin-bottom:10px">Leave the image empty to use the poster of the IMDb id, or press Choose poster to pick one. Only TMDB posters are used.</div>' +
-      '<div class="panel" style="margin-bottom:12px"><h2>Add a favorite</h2><div class="row"><input id="fTitle" placeholder="Title"><input id="fImdb" placeholder="tt1234567"><input id="fImg" placeholder="Image (optional)"><button data-act="pick" data-ctx="new">Choose poster</button><button class="primary" data-act="addFav">Add</button></div><div data-pk="new"></div></div>' +
-      '<div id="cards"></div>';
+    return '<div class="pagehead"><h2>Favorites</h2><div class="grow"></div><button class="ghost" data-act="reload">Reload</button></div>' +
+      '<div class="note">Leave the image empty to use the poster of the IMDb id, or press Choose poster to pick one. Only TMDB posters are used.</div>' +
+      '<div class="box"><h3>Add a favorite</h3><div class="fields"><input id="fTitle" placeholder="Title"><input id="fImdb" placeholder="IMDb id, e.g. tt1234567"><input id="fImg" placeholder="Image (optional)"></div><div class="row"><button data-act="pick" data-ctx="new">Choose poster</button><button class="primary" data-act="addFav">Add</button></div><div data-pk="new"></div></div>' +
+      '<div class="favs" id="cards"></div>';
   }
   function drawFavs() {
     $('cards').innerHTML = state.favs.map(function (f, i) {
-      return '<div class="card" data-i="' + i + '"><div class="row">' + (favSrc(f.img) ? '<img class="thumb" src="' + esc(favSrc(f.img)) + '" alt="">' : '<div class="thumb"></div>') + '<input data-f="title" value="' + esc(f.title) + '" aria-label="Title"><input data-f="imdb" value="' + esc(f.imdb) + '" aria-label="IMDb id"><input data-f="img" value="' + esc(f.img) + '" placeholder="Empty = poster from IMDb id" aria-label="Image"></div>' +
-        '<div class="row"><button data-act="pick" data-ctx="' + i + '">Choose poster</button><button data-act="up"' + (i === 0 ? ' disabled' : '') + '>Move up</button><button data-act="down"' + (i === state.favs.length - 1 ? ' disabled' : '') + '>Move down</button><button data-act="del">Delete</button></div><div data-pk="' + i + '"></div></div>';
-    }).join('') || '<div class="muted">No favorites.</div>';
+      return '<div class="fav" data-i="' + i + '"><div class="fh"><div class="pz">' + (favSrc(f.img) ? '<img src="' + esc(favSrc(f.img)) + '" alt="">' : '') + '<span class="bd no">' + (i + 1) + '</span></div><div class="ff"><input data-f="title" value="' + esc(f.title) + '" placeholder="Title" aria-label="Title"><input data-f="imdb" value="' + esc(f.imdb) + '" placeholder="IMDb id" aria-label="IMDb id"><input data-f="img" value="' + esc(f.img) + '" placeholder="Empty = poster from IMDb id" aria-label="Image"></div></div>' +
+        '<div class="row"><button data-act="pick" data-ctx="' + i + '">Choose poster</button><button data-act="up"' + (i === 0 ? ' disabled' : '') + '>&#9650;</button><button data-act="down"' + (i === state.favs.length - 1 ? ' disabled' : '') + '>&#9660;</button><button class="danger" data-act="del" style="margin-left:auto">Delete</button></div><div data-pk="' + i + '"></div></div>';
+    }).join('') || '<div class="empty">No favorites.</div>';
   }
   function bioSkeleton() {
-    return '<div class="row"><h2 style="flex:1 1 auto;margin:0">Bio</h2><button data-act="reload">Reload</button></div>' +
-      '<label>Bio (HTML allowed)<textarea id="bioBox" rows="6" spellcheck="false">' + esc(state.bio) + '</textarea></label>';
+    return '<div class="pagehead"><h2>Bio</h2><div class="grow"></div><button class="ghost" data-act="reload">Reload</button></div>' +
+      '<label class="lab">Bio (HTML allowed)<textarea id="bioBox" rows="12" spellcheck="false">' + esc(state.bio) + '</textarea></label>';
   }
   function bannerSkeleton() {
-    return '<div class="row"><h2 style="flex:1 1 auto;margin:0">Banner</h2><button data-act="reload">Reload</button></div>' +
-      '<div class="panel" style="margin-bottom:12px"><h2>Current banner</h2><div id="bnCur"></div></div>' +
-      '<div class="panel"><h2>Search a show or movie</h2><div class="row"><input id="bq" placeholder="Search a show or movie..." autocomplete="off"></div><div id="bqRes"></div><div id="bqPics"></div></div>';
+    return '<div class="pagehead"><h2>Banner</h2><div class="grow"></div><button class="ghost" data-act="reload">Reload</button></div>' +
+      '<div class="box"><h3>Current banner</h3><div id="bnCur"></div></div>' +
+      '<div class="box"><h3>Search a show or movie</h3><input id="bq" placeholder="Search a show or movie..." autocomplete="off" style="width:100%"><div id="bqRes" style="margin-top:10px"></div><div id="bqPics"></div></div>';
   }
   function drawBannerCur() {
     var el = $('bnCur');
     if (!el) return;
     el.innerHTML = state.banner ? '<img class="bnprev" src="' + esc(state.banner) + '" alt="">' : '<div class="muted">No banner set.</div>';
   }
-  var bqTimer = 0;
-  var bqSeq = 0;
-  var bqItems = {};
-  function bannerSearch(q) {
-    var box = $('bqRes');
-    if (!box) return;
-    q = q.trim();
-    if (q.length < 2) { box.innerHTML = ''; return; }
-    var seq = ++bqSeq;
-    box.innerHTML = '<div class="muted">Searching...</div>';
-    tmdbJson('https://api.themoviedb.org/3/search/multi?include_adult=false&query=' + encodeURIComponent(q) + '&api_key=' + TMDB_KEY)
-      .then(function (d) {
-        if (seq !== bqSeq || !$('bqRes')) return;
-        var res = (d.results || []).filter(function (x) { return x.media_type === 'tv' || x.media_type === 'movie'; }).slice(0, 8);
-        bqItems = {};
-        $('bqRes').innerHTML = res.map(function (x) {
-          var key = x.media_type + x.id;
-          var title = x.name || x.title || '';
-          var year = (x.first_air_date || x.release_date || '').slice(0, 4);
-          bqItems[key] = { type: x.media_type, id: x.id, title: title };
-          var img = x.poster_path ? '<img class="thumb" src="https://image.tmdb.org/t/p/w92' + x.poster_path + '" alt="">' : '<div class="thumb"></div>';
-          return '<div class="card" data-bk="' + key + '" style="display:flex;gap:10px;align-items:center">' + img +
-            '<div style="flex:1 1 auto;min-width:0"><div style="font-weight:600">' + esc(title) + '</div><div class="muted">' + (x.media_type === 'tv' ? 'TV' : 'Movie') + (year ? ' · ' + year : '') + '</div></div>' +
-            '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button data-act="bpick">Backdrops</button>' + (x.media_type === 'tv' ? '<button data-act="bstills">Stills</button>' : '') + '</div></div>';
-        }).join('') || '<div class="muted">No results.</div>';
-      })
-      .catch(function () { if (seq === bqSeq && $('bqRes')) $('bqRes').innerHTML = '<div class="warn">Search failed. Try again.</div>'; });
+  function makeSearch(boxId, attr, actsFn) {
+    var seq = 0;
+    var items = {};
+    var ds = attr.slice(5);
+    return {
+      items: function () { return items; },
+      key: function (row) { return row && row.dataset[ds]; },
+      run: function (q) {
+        var box = $(boxId);
+        if (!box) return;
+        q = q.trim();
+        var my = ++seq;
+        if (q.length < 2) { box.innerHTML = ''; return; }
+        box.innerHTML = '<div class="muted pad">Searching...</div>';
+        tmdbJson('https://api.themoviedb.org/3/search/multi?include_adult=false&query=' + encodeURIComponent(q) + '&api_key=' + TMDB_KEY)
+          .then(function (d) {
+            if (my !== seq || !$(boxId)) return;
+            var res = (d.results || []).filter(function (x) { return x.media_type === 'tv' || x.media_type === 'movie'; }).slice(0, 8);
+            items = {};
+            $(boxId).innerHTML = res.map(function (x) {
+              var key = x.media_type + x.id;
+              var title = x.name || x.title || '';
+              var year = (x.first_air_date || x.release_date || '').slice(0, 4);
+              items[key] = { type: x.media_type, id: x.id, title: title, poster: x.poster_path || '' };
+              var img = x.poster_path ? '<img src="https://image.tmdb.org/t/p/w92' + x.poster_path + '" alt="">' : '';
+              return '<div class="res" ' + attr + '="' + key + '"><div class="pz">' + img + '</div>' +
+                '<div class="rt"><div class="nm">' + esc(title) + '</div><div class="muted">' + (x.media_type === 'tv' ? 'TV' : 'Movie') + (year ? ' &middot; ' + year : '') + '</div></div>' +
+                '<div class="acts">' + actsFn(x) + '</div></div>';
+            }).join('') || '<div class="muted pad">No results.</div>';
+          })
+          .catch(function () { if (my === seq && $(boxId)) $(boxId).innerHTML = '<div class="warn">Search failed. Try again.</div>'; });
+      }
+    };
   }
+  var qs = makeSearch('qsRes', 'data-k', function () {
+    return '<button data-act="qadd" data-list="watchlist">Watchlist</button><button data-act="qadd" data-list="">Watched</button><button data-act="qadd" data-list="dnf">DNF</button>';
+  });
+  var bq = makeSearch('bqRes', 'data-bk', function (x) {
+    return '<button data-act="bpick">Backdrops</button>' + (x.media_type === 'tv' ? '<button data-act="bstills">Stills</button>' : '');
+  });
+  var aq = makeSearch('aqRes', 'data-ak', function (x) {
+    return '<button data-act="apick" data-kind="backdrops">Wide images</button><button data-act="apick" data-kind="posters">Tall images</button>' + (x.media_type === 'tv' ? '<button data-act="astills">Stills</button>' : '');
+  });
+  var bqSeq = 0;
+  var aqSeq = 0;
+  var bqTimer = 0;
+  var aqTimer = 0;
+  var qsTimer = 0;
   function bannerPick(btn) {
     var row = btn.closest('[data-bk]');
-    var it = row && bqItems[row.dataset.bk];
+    var it = bq.items()[bq.key(row)];
     var pics = $('bqPics');
     if (!it || !pics) return;
     var seq = ++bqSeq;
-    pics.innerHTML = '<div class="muted" style="margin-top:8px">Loading backdrops...</div>';
+    pics.innerHTML = '<div class="muted pad">Loading backdrops...</div>';
     tmdbJson('https://api.themoviedb.org/3/' + it.type + '/' + it.id + '/images?api_key=' + TMDB_KEY + '&include_image_language=en,null')
       .then(function (d) {
         if (seq !== bqSeq || !$('bqPics')) return;
         var bs = d.backdrops || [];
-        $('bqPics').innerHTML = '<h2 style="margin-top:12px">' + esc(it.title) + '</h2>' + (bs.length ? '<div class="backs">' + bs.map(function (p) {
+        $('bqPics').innerHTML = '<h3 style="margin-top:14px">' + esc(it.title) + '</h3>' + (bs.length ? '<div class="backs">' + bs.map(function (p) {
           var full = posterUrl(p.file_path, 'w1280');
           return '<button data-act="bset" data-p="' + esc(p.file_path) + '" class="' + (full === state.banner ? 'on' : '') + '" title="' + p.width + 'x' + p.height + '"><img loading="lazy" src="' + posterUrl(p.file_path, 'w300') + '" alt=""></button>';
         }).join('') + '</div>' : '<div class="muted">No backdrops for this title.</div>');
@@ -411,18 +784,19 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
   var stillIt = {};
   function stillsStart(btn, tgt) {
     var row = btn.closest(tgt === 'b' ? '[data-bk]' : '[data-ak]');
-    var it = row && (tgt === 'b' ? bqItems : aqItems)[row.dataset[tgt === 'b' ? 'bk' : 'ak']];
+    var it = row && (tgt === 'b' ? bq.items()[bq.key(row)] : aq.items()[aq.key(row)]);
     if (!it) return;
     stillIt[tgt] = it;
     stillsLoad(tgt, undefined);
   }
   function stillsLoad(tgt, season) {
     var it = stillIt[tgt];
-    var pics = $(tgt === 'b' ? 'bqPics' : 'aqPics');
+    var pid = tgt === 'b' ? 'bqPics' : 'aqPics';
+    var pics = $(pid);
     if (!it || !pics) return;
     var seq = tgt === 'b' ? ++bqSeq : ++aqSeq;
     var cur = tgt === 'b' ? state.banner : state.about.wide;
-    pics.innerHTML = '<div class="muted" style="margin-top:8px">Loading stills...</div>';
+    pics.innerHTML = '<div class="muted pad">Loading stills...</div>';
     tmdbJson('https://api.themoviedb.org/3/tv/' + it.id + '?api_key=' + TMDB_KEY)
       .then(function (show) {
         var seasons = (show.seasons || []).filter(function (s) { return s.episode_count > 0; });
@@ -433,67 +807,39 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
         });
       })
       .then(function (r) {
-        if (seq !== (tgt === 'b' ? bqSeq : aqSeq) || !$(tgt === 'b' ? 'bqPics' : 'aqPics')) return;
+        if (seq !== (tgt === 'b' ? bqSeq : aqSeq) || !$(pid)) return;
         var opts = r.seasons.map(function (s) { return '<option value="' + s.season_number + '"' + (s.season_number === r.n ? ' selected' : '') + '>' + esc(s.name || ('Season ' + s.season_number)) + '</option>'; }).join('');
         var act = tgt === 'b' ? 'bset' : 'aset';
         var eps = r.eps.filter(function (e) { return e.still_path; });
         var grid = eps.length ? '<div class="backs">' + eps.map(function (e) {
           return '<button data-act="' + act + '" data-slot="wide" data-s="original" data-p="' + esc(e.still_path) + '" class="' + (posterUrl(e.still_path, 'original') === cur ? 'on' : '') + '" title="S' + r.n + 'E' + e.episode_number + ' ' + esc(e.name || '') + '"><img loading="lazy" src="' + posterUrl(e.still_path, 'w300') + '" alt=""></button>';
         }).join('') + '</div>' : '<div class="muted">No stills for this season.</div>';
-        $(tgt === 'b' ? 'bqPics' : 'aqPics').innerHTML = '<h2 style="margin-top:12px">' + esc(it.title) + ' · stills</h2><div class="row" style="margin-top:8px"><label style="flex:0 1 220px">Season<select data-ss="' + tgt + '">' + opts + '</select></label></div>' + grid;
+        $(pid).innerHTML = '<h3 style="margin-top:14px">' + esc(it.title) + ' &middot; stills</h3><label class="lab" style="max-width:240px;margin-bottom:8px">Season<select data-ss="' + tgt + '">' + opts + '</select></label>' + grid;
       })
-      .catch(function (e) { if (seq === (tgt === 'b' ? bqSeq : aqSeq) && $(tgt === 'b' ? 'bqPics' : 'aqPics')) $(tgt === 'b' ? 'bqPics' : 'aqPics').innerHTML = '<div class="warn">Could not load stills: ' + esc(e.message) + '</div>'; });
+      .catch(function (e) { if (seq === (tgt === 'b' ? bqSeq : aqSeq) && $(pid)) $(pid).innerHTML = '<div class="warn">Could not load stills: ' + esc(e.message) + '</div>'; });
   }
   function aboutSkeleton() {
-    return '<div class="row"><h2 style="flex:1 1 auto;margin:0">About page images</h2><button data-act="reload">Reload</button></div>' +
-      '<div class="panel" style="margin-bottom:12px"><h2>Wide image (computers and tablets)</h2><div id="abWide"></div></div>' +
-      '<div class="panel" style="margin-bottom:12px"><h2>Tall image (phones)</h2><div id="abTall"></div></div>' +
-      '<div class="panel"><h2>Search a show or movie</h2><div class="row"><input id="aq" placeholder="Search a show or movie..." autocomplete="off"></div><div id="aqRes"></div><div id="aqPics"></div></div>';
+    return '<div class="pagehead"><h2>About page images</h2><div class="grow"></div><button class="ghost" data-act="reload">Reload</button></div>' +
+      '<div class="box"><h3>Wide image (computers and tablets)</h3><div id="abWide"></div></div>' +
+      '<div class="box"><h3>Tall image (phones)</h3><div id="abTall"></div></div>' +
+      '<div class="box"><h3>Search a show or movie</h3><input id="aq" placeholder="Search a show or movie..." autocomplete="off" style="width:100%"><div id="aqRes" style="margin-top:10px"></div><div id="aqPics"></div></div>';
   }
   function drawAboutCur() {
     var w = $('abWide');
     var t = $('abTall');
     if (!w || !t) return;
-    w.innerHTML = state.about.wide ? '<img class="bnprev" src="' + esc(state.about.wide) + '" alt=""><div class="row" style="margin-top:8px"><button data-act="aclear" data-slot="wide">Clear</button></div>' : '<div class="muted">Not set.</div>';
-    t.innerHTML = state.about.tall ? '<img class="tallprev" src="' + esc(state.about.tall) + '" alt=""><div class="row" style="margin-top:8px"><button data-act="aclear" data-slot="tall">Clear</button></div>' : '<div class="muted">Not set.</div>';
-  }
-  var aqTimer = 0;
-  var aqSeq = 0;
-  var aqItems = {};
-  function aboutSearch(q) {
-    var box = $('aqRes');
-    if (!box) return;
-    q = q.trim();
-    if (q.length < 2) { box.innerHTML = ''; return; }
-    var seq = ++aqSeq;
-    box.innerHTML = '<div class="muted">Searching...</div>';
-    tmdbJson('https://api.themoviedb.org/3/search/multi?include_adult=false&query=' + encodeURIComponent(q) + '&api_key=' + TMDB_KEY)
-      .then(function (d) {
-        if (seq !== aqSeq || !$('aqRes')) return;
-        var res = (d.results || []).filter(function (x) { return x.media_type === 'tv' || x.media_type === 'movie'; }).slice(0, 8);
-        aqItems = {};
-        $('aqRes').innerHTML = res.map(function (x) {
-          var key = x.media_type + x.id;
-          var title = x.name || x.title || '';
-          var year = (x.first_air_date || x.release_date || '').slice(0, 4);
-          aqItems[key] = { type: x.media_type, id: x.id, title: title };
-          var img = x.poster_path ? '<img class="thumb" src="https://image.tmdb.org/t/p/w92' + x.poster_path + '" alt="">' : '<div class="thumb"></div>';
-          return '<div class="card" data-ak="' + key + '" style="display:flex;gap:10px;align-items:center">' + img +
-            '<div style="flex:1 1 auto;min-width:0"><div style="font-weight:600">' + esc(title) + '</div><div class="muted">' + (x.media_type === 'tv' ? 'TV' : 'Movie') + (year ? ' · ' + year : '') + '</div></div>' +
-            '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button data-act="apick" data-kind="backdrops">Wide images</button><button data-act="apick" data-kind="posters">Tall images</button>' + (x.media_type === 'tv' ? '<button data-act="astills">Stills</button>' : '') + '</div></div>';
-        }).join('') || '<div class="muted">No results.</div>';
-      })
-      .catch(function () { if (seq === aqSeq && $('aqRes')) $('aqRes').innerHTML = '<div class="warn">Search failed. Try again.</div>'; });
+    w.innerHTML = state.about.wide ? '<img class="bnprev" src="' + esc(state.about.wide) + '" alt=""><div class="row" style="margin-top:10px"><button data-act="aclear" data-slot="wide">Clear</button></div>' : '<div class="muted">Not set.</div>';
+    t.innerHTML = state.about.tall ? '<img class="tallprev" src="' + esc(state.about.tall) + '" alt=""><div class="row" style="margin-top:10px"><button data-act="aclear" data-slot="tall">Clear</button></div>' : '<div class="muted">Not set.</div>';
   }
   function aboutPick(btn) {
     var row = btn.closest('[data-ak]');
-    var it = row && aqItems[row.dataset.ak];
+    var it = aq.items()[aq.key(row)];
     var pics = $('aqPics');
     if (!it || !pics) return;
     var kind = btn.dataset.kind;
     var slot = kind === 'posters' ? 'tall' : 'wide';
     var seq = ++aqSeq;
-    pics.innerHTML = '<div class="muted" style="margin-top:8px">Loading images...</div>';
+    pics.innerHTML = '<div class="muted pad">Loading images...</div>';
     tmdbJson('https://api.themoviedb.org/3/' + it.type + '/' + it.id + '/images?api_key=' + TMDB_KEY + '&include_image_language=en,null')
       .then(function (d) {
         if (seq !== aqSeq || !$('aqPics')) return;
@@ -501,7 +847,7 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
         var big = slot === 'wide' ? 'w1280' : 'w780';
         var small = slot === 'wide' ? 'w300' : 'w185';
         var grid = slot === 'wide' ? 'backs' : 'posters';
-        $('aqPics').innerHTML = '<h2 style="margin-top:12px">' + esc(it.title) + ' · ' + (slot === 'wide' ? 'wide' : 'tall') + '</h2>' + (list.length ? '<div class="' + grid + '">' + list.map(function (p) {
+        $('aqPics').innerHTML = '<h3 style="margin-top:14px">' + esc(it.title) + ' &middot; ' + (slot === 'wide' ? 'wide' : 'tall') + '</h3>' + (list.length ? '<div class="' + grid + '">' + list.map(function (p) {
           return '<button data-act="aset" data-slot="' + slot + '" data-p="' + esc(p.file_path) + '" class="' + (posterUrl(p.file_path, big) === state.about[slot] ? 'on' : '') + '" title="' + p.width + 'x' + p.height + '"><img loading="lazy" src="' + posterUrl(p.file_path, small) + '" alt=""></button>';
         }).join('') + '</div>' : '<div class="muted">No images for this title.</div>');
       })
@@ -510,18 +856,17 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
   function drawEditor() {
     var ed = $('editor');
     $('status').textContent = state.note[tab] || 'Loading...';
-    $('status').style.color = (state.note[tab] && !state.loaded[tab]) ? 'var(--bad)' : '';
+    $('status').className = 'status' + ((state.note[tab] && !state.loaded[tab]) ? ' bad' : '');
     if (!state.loaded[tab]) {
-      ed.innerHTML = '<div class="row"><h2 style="flex:1 1 auto;margin:0">' + META[tab].label + '</h2><button data-act="reload">Try again</button></div><div class="muted">Editing is disabled until the current file loads, so nothing can be overwritten by mistake.</div>';
+      ed.innerHTML = '<div class="pagehead"><h2>' + META[tab].label + '</h2><div class="grow"></div><button class="primary" data-act="reload">Try again</button></div><div class="muted">Editing is disabled until the current file loads, so nothing can be overwritten by mistake.</div>';
       return;
     }
-    if (tab === 'shows') { ed.innerHTML = showsSkeleton(); drawChips(); drawCards(); }
+    if (tab === 'shows') { ed.innerHTML = showsSkeleton(); drawShowsAll(); }
     else if (tab === 'favs') { ed.innerHTML = favsSkeleton(); drawFavs(); fillFavImgs(); }
     else if (tab === 'bio') { ed.innerHTML = bioSkeleton(); }
     else if (tab === 'banner') { ed.innerHTML = bannerSkeleton(); drawBannerCur(); }
     else { ed.innerHTML = aboutSkeleton(); drawAboutCur(); }
   }
-  function validImdb(v) { return /^tt\d+$/.test(v); }
   function buildShows() {
     var errs = [];
     var seen = {};
@@ -596,89 +941,59 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
     $('errors').innerHTML = res.errs.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('');
     $('outText').value = bad ? '' : res.text;
     $('saveBtn').disabled = bad || !state.dirty[tab] || saving;
-    if (!saving) $('saveNote').textContent = res.errs.length ? 'Fix the errors above to save.' : (state.dirty[tab] ? 'Unsaved changes.' : 'No changes yet.');
+    if (!saving) {
+      $('saveNote').textContent = res.errs.length ? 'Fix the errors above to save.' : (state.dirty[tab] ? 'Unsaved changes.' : 'No changes yet.');
+      $('saveNote').className = res.errs.length ? 'bad' : (state.dirty[tab] ? 'dirty' : '');
+    }
     drawTabs();
   }
-  function render() { drawTabs(); drawEditor(); refresh(); }
+  function render() { closeModal(); drawTabs(); drawEditor(); refresh(); }
   function markDirty() { state.dirty[tab] = true; refresh(); }
+  function addItem(item, list) {
+    var last = -1;
+    state.shows.forEach(function (s, i) { if (!s.list) last = i; });
+    if (list === '') state.shows.splice(last + 1, 0, item);
+    else state.shows.push(item);
+    view = viewOfList(list);
+    sub = 'all';
+    query = '';
+    drawShowsAll();
+    fillMeta();
+    markDirty();
+  }
   function addShow() {
     var imdb = $('addImdb').value.trim();
     var list = $('addList').value;
     if (!validImdb(imdb)) { toast('IMDb id must look like tt1234567'); return; }
     if (state.shows.some(function (s) { return s.id.trim() === imdb; })) { toast('That IMDb id is already in the list'); return; }
-    var item = normShow({ id: imdb, list: list });
-    var last = -1;
-    state.shows.forEach(function (s, i) { if (!s.list) last = i; });
-    if (list === '') state.shows.splice(last + 1, 0, item);
-    else state.shows.push(item);
-    filter = list === '' ? '' : list;
-    query = '';
+    addItem(normShow({ id: imdb, list: list }), list);
     $('addImdb').value = '';
-    drawChips();
-    drawCards();
-    fillTitles();
-    markDirty();
-    toast('Added. Press Save to publish.');
-  }
-  var qsTimer = 0;
-  var qsSeq = 0;
-  var qsItems = {};
-  function qsSearch(q) {
-    var box = $('qsRes');
-    if (!box) return;
-    q = q.trim();
-    if (q.length < 2) { box.innerHTML = ''; return; }
-    var seq = ++qsSeq;
-    box.innerHTML = '<div class="muted">Searching...</div>';
-    fetch('https://api.themoviedb.org/3/search/multi?include_adult=false&query=' + encodeURIComponent(q) + '&api_key=' + TMDB_KEY)
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (d) {
-        if (seq !== qsSeq || !$('qsRes')) return;
-        var res = (d.results || []).filter(function (x) { return x.media_type === 'tv' || x.media_type === 'movie'; }).slice(0, 8);
-        qsItems = {};
-        $('qsRes').innerHTML = res.map(function (x) {
-          var key = x.media_type + x.id;
-          var title = x.name || x.title || '';
-          var year = (x.first_air_date || x.release_date || '').slice(0, 4);
-          qsItems[key] = { type: x.media_type, id: x.id, title: title };
-          var img = x.poster_path ? '<img src="https://image.tmdb.org/t/p/w92' + x.poster_path + '" alt="" style="width:46px;height:69px;object-fit:cover;border-radius:4px;flex:none">' : '<div style="width:46px;height:69px;background:#0e1216;border-radius:4px;flex:none"></div>';
-          return '<div class="card" data-k="' + key + '" style="display:flex;gap:10px;align-items:center">' + img +
-            '<div style="flex:1 1 auto;min-width:0"><div style="font-weight:600">' + esc(title) + '</div><div class="muted">' + (x.media_type === 'tv' ? 'TV' : 'Movie') + (year ? ' · ' + year : '') + '</div></div>' +
-            '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">' +
-            '<button data-act="qadd" data-list="watchlist">Watchlist</button><button data-act="qadd" data-list="">Watched</button><button data-act="qadd" data-list="dnf">DNF</button></div></div>';
-        }).join('') || '<div class="muted">No results.</div>';
-      })
-      .catch(function () { if (seq === qsSeq && $('qsRes')) $('qsRes').innerHTML = '<div class="warn">Search failed. Try again.</div>'; });
+    toast('Added to ' + listLabel(list) + '. Press Save to publish.');
   }
   function qsAdd(btn) {
     var row = btn.closest('[data-k]');
-    var it = row && qsItems[row.dataset.k];
+    var it = row && qs.items()[qs.key(row)];
     if (!it || saving) { if (saving) toast('Saving, one moment'); return; }
     var list = btn.dataset.list;
     var all = row.querySelectorAll('button');
+    var added = false;
     for (var i = 0; i < all.length; i++) all[i].disabled = true;
-    fetch('https://api.themoviedb.org/3/' + it.type + '/' + it.id + '/external_ids?api_key=' + TMDB_KEY)
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    tmdbJson('https://api.themoviedb.org/3/' + it.type + '/' + it.id + '/external_ids?api_key=' + TMDB_KEY)
       .then(function (d) {
         var imdb = d.imdb_id || '';
         if (!validImdb(imdb)) throw new Error('No IMDb id for this title on TMDB');
         var dup = state.shows.filter(function (s) { return s.id.trim() === imdb; })[0];
-        if (dup) { toast('Already in your list: ' + (dup.list === 'watchlist' ? 'Watchlist' : dup.list === 'dnf' ? 'DNF' : 'Watched')); return; }
-        var item = normShow({ id: imdb, list: list });
+        if (dup) { toast('Already in your list: ' + listLabel(dup.list)); return; }
         if (it.title) rememberTitle(imdb, it.title);
-        var last = -1;
-        state.shows.forEach(function (s, idx) { if (!s.list) last = idx; });
-        if (list === '') state.shows.splice(last + 1, 0, item);
-        else state.shows.push(item);
-        drawChips();
-        drawCards();
-        markDirty();
-        toast('Adding ' + it.title + '...');
-        save();
-        row.style.opacity = '.5';
+        if (it.poster) storePoster(imdb, it.poster);
+        addItem(normShow({ id: imdb, list: list }), list);
+        added = true;
+        row.querySelector('.acts').innerHTML = '<span class="ok">Added to ' + listLabel(list) + '</span>';
+        if (buildShows().errs.length) toast('Added. Fix the errors, then press Save.');
+        else { toast('Adding ' + it.title + '...'); save(); }
       })
       .catch(function (e) { toast(e.message); })
-      .then(function () { if (row.style.opacity !== '.5') for (var i = 0; i < all.length; i++) all[i].disabled = false; });
+      .then(function () { if (!added) for (var i = 0; i < all.length; i++) all[i].disabled = false; });
   }
   var posterCache = {};
   var imgTried = {};
@@ -695,7 +1010,7 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
         var tv = (d.tv_results || [])[0];
         var f = tv || (d.movie_results || [])[0];
         if (!f) throw new Error('TMDB has no title for ' + imdb);
-        return { type: tv ? 'tv' : 'movie', id: f.id, poster: f.poster_path || '' };
+        return { type: tv ? 'tv' : 'movie', id: f.id, poster: f.poster_path || '', name: f.name || f.title || '' };
       });
       posterCache[imdb].catch(function () { delete posterCache[imdb]; });
     }
@@ -738,10 +1053,10 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
     var box = pickBox(ctx);
     if (!box) return;
     var seq = ++pickSeq;
-    var head = '<div class="row" style="margin-top:8px"><label style="flex:0 1 220px">Poster language<select data-pl="' + ctx + '">' + PICK_LANGS.map(function (l) {
+    var head = '<div class="row" style="margin-top:10px"><label class="lab" style="flex:0 1 240px">Poster language<select data-pl="' + ctx + '">' + PICK_LANGS.map(function (l) {
       return '<option value="' + l[0] + '"' + (l[0] === lang ? ' selected' : '') + '>' + l[1] + '</option>';
-    }).join('') + '</select></label><button data-act="pickclose">Close</button></div>';
-    box.innerHTML = head + '<div class="muted">Loading posters...</div>';
+    }).join('') + '</select></label><button data-act="pickclose" style="align-self:flex-end">Close</button></div>';
+    box.innerHTML = head + '<div class="muted pad">Loading posters...</div>';
     findTmdb(imdb).then(function (m) {
       return tmdbJson('https://api.themoviedb.org/3/' + m.type + '/' + m.id + '/images?api_key=' + TMDB_KEY + '&include_image_language=' + (lang === 'all' ? ALL_LANGS : lang));
     }).then(function (d) {
@@ -751,7 +1066,7 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
       var ps = d.posters || [];
       b.innerHTML = head + (ps.length ? '<div class="posters">' + ps.map(function (p) {
         return '<button data-act="pickposter" data-p="' + esc(p.file_path) + '" class="' + (posterUrl(p.file_path, 'w342') === cur ? 'on' : '') + '" title="' + p.width + 'x' + p.height + (p.iso_639_1 ? ' ' + p.iso_639_1 : '') + '"><img loading="lazy" src="' + posterUrl(p.file_path, 'w185') + '" alt=""></button>';
-      }).join('') + '</div>' : '<div class="muted">No posters in this language.</div>');
+      }).join('') + '</div>' : '<div class="muted pad">No posters in this language.</div>');
     }).catch(function (e) {
       var b = pickBox(ctx);
       if (seq === pickSeq && b) b.innerHTML = head + '<div class="warn">Could not load posters: ' + esc(e.message) + '</div>';
@@ -786,6 +1101,7 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
     if (res.errs.length || saving || !state.dirty[key]) return;
     saving = true;
     $('saveBtn').disabled = true;
+    $('saveNote').className = '';
     $('saveNote').textContent = 'Saving...';
     var file = META[key].file;
     fetch(API + file, {
@@ -799,6 +1115,7 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
         state.dirty[key] = false;
         saving = false;
         refresh();
+        $('saveNote').className = '';
         $('saveNote').textContent = 'Saved. Your site updates in about 5 minutes.';
         toast('Saved');
       });
@@ -806,7 +1123,7 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
       saving = false;
       refresh();
       $('saveNote').textContent = 'Not saved: ' + e.message;
-      $('saveNote').style.color = 'var(--bad)';
+      $('saveNote').className = 'bad';
     });
   }
   function reload() {
@@ -816,14 +1133,18 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
     load(key).then(function () { if (tab === key) render(); });
   }
   function showLock() {
+    closeModal();
     $('app').hidden = true;
     $('tabs').hidden = true;
+    $('lockBtn').hidden = true;
+    $('savebar').hidden = true;
     $('lock').hidden = false;
     token = '';
+    var logo = '<img class="logo" src="/assets/logo.webp" alt="">';
     if (hasVault()) {
-      $('lock').innerHTML = '<h2>Enter your PIN</h2><form id="unlockForm"><input id="pin" type="password" autocomplete="current-password" placeholder="PIN or password" autofocus><button class="primary" type="submit">Unlock</button><div id="lockMsg" class="warn"></div></form><details><summary class="muted">Forgot PIN or new token</summary><p class="muted">This removes the saved token from this device only. You will set it up again.</p><button id="resetBtn">Reset this device</button></details>';
+      $('lock').innerHTML = logo + '<h2>Enter your PIN</h2><form id="unlockForm"><input id="pin" type="password" autocomplete="current-password" placeholder="PIN or password" autofocus><button class="primary" type="submit">Unlock</button><div id="lockMsg" class="warn"></div></form><details><summary class="muted">Forgot PIN or new token</summary><p class="muted">This removes the saved token from this device only. You will set it up again.</p><button id="resetBtn">Reset this device</button></details>';
     } else {
-      $('lock').innerHTML = '<h2>One-time setup on this device</h2><ol><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub new fine-grained token</a>.</li><li>Repository access: Only select repositories, then choose <code>r</code>.</li><li>Permissions, Repository: Contents = Read and write.</li><li>Pick the longest expiration, then Generate and copy the token.</li></ol><form id="setupForm"><input id="tok" type="password" autocomplete="off" placeholder="Paste token"><input id="pin1" type="password" autocomplete="new-password" placeholder="Choose a PIN or password (6+ characters)"><input id="pin2" type="password" autocomplete="new-password" placeholder="Repeat it"><button class="primary" type="submit">Save and unlock</button><div id="lockMsg" class="warn"></div></form><p class="muted">The token is encrypted with your PIN and stored only in this browser. It is never sent anywhere except GitHub.</p>';
+      $('lock').innerHTML = logo + '<h2>One-time setup on this device</h2><ol><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub new fine-grained token</a>.</li><li>Repository access: Only select repositories, then choose <code>r</code>.</li><li>Permissions, Repository: Contents = Read and write.</li><li>Pick the longest expiration, then Generate and copy the token.</li></ol><form id="setupForm"><input id="tok" type="password" autocomplete="off" placeholder="Paste token"><input id="pin1" type="password" autocomplete="new-password" placeholder="Choose a PIN or password (6+ characters)"><input id="pin2" type="password" autocomplete="new-password" placeholder="Repeat it"><button class="primary" type="submit">Save and unlock</button><div id="lockMsg" class="warn"></div></form><p class="muted">The token is encrypted with your PIN and stored only in this browser. It is never sent anywhere except GitHub.</p>';
     }
   }
   function enter(tok) {
@@ -831,6 +1152,8 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
     $('lock').hidden = true;
     $('app').hidden = false;
     $('tabs').hidden = false;
+    $('lockBtn').hidden = false;
+    $('savebar').hidden = false;
     state.loaded = {};
     state.dirty = {};
     state.note = {};
@@ -862,6 +1185,7 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
     }
   });
   document.addEventListener('click', function (e) {
+    if (e.target.id === 'modal') { closeModal(); return; }
     var b = e.target.closest('button');
     if (!b) return;
     if (b.id === 'resetBtn') {
@@ -877,13 +1201,22 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
       return;
     }
     if (b.id === 'saveBtn') { save(); return; }
-    if (b.dataset.tab) { tab = b.dataset.tab; $('saveNote').style.color = ''; render(); return; }
-    if (b.dataset.filter !== undefined) { filter = b.dataset.filter; drawChips(); drawCards(); return; }
+    if (b.dataset.tab) { tab = b.dataset.tab; $('saveNote').className = ''; render(); return; }
+    if (b.dataset.view) { view = b.dataset.view; sub = 'all'; query = ''; drawShowsAll(); return; }
+    if (b.dataset.sub) { sub = b.dataset.sub; drawSubs(); drawGrid(); return; }
+    if (b.dataset.jyear) { jyear = b.dataset.jyear; drawSubs(); drawGrid(); return; }
+    if (b.dataset.mset) { modalSet(b.dataset.mset, b.dataset.v); return; }
     var act = b.dataset.act;
     if (!act) return;
-    var card = b.closest('.card');
-    var i = card ? Number(card.dataset.i) : -1;
+    var fav = b.closest('.fav');
+    var i = fav ? Number(fav.dataset.i) : -1;
     if (act === 'reload') reload();
+    else if (act === 'edit') { var es = state.shows[Number(b.dataset.i)]; if (es) openEdit(es); }
+    else if (act === 'jup') moveJournal(Number(b.closest('.jrow').dataset.i), -1);
+    else if (act === 'jdown') moveJournal(Number(b.closest('.jrow').dataset.i), 1);
+    else if (act === 'mclose') closeModal();
+    else if (act === 'mdel') deleteShow();
+    else if (act === 'openAdd') openAdd();
     else if (act === 'addShow') addShow();
     else if (act === 'qadd') qsAdd(b);
     else if (act === 'addFav') addFav();
@@ -907,7 +1240,7 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
     else if (act === 'bset') {
       state.banner = posterUrl(b.dataset.p, b.dataset.s || 'w1280');
       drawBannerCur();
-      var on = document.querySelectorAll('.backs button.on');
+      var on = document.querySelectorAll('#bqPics button.on');
       for (var q = 0; q < on.length; q++) on[q].classList.remove('on');
       b.classList.add('on');
       markDirty();
@@ -921,15 +1254,14 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
       else { state.favs[Number(pk)].img = url; drawFavs(); markDirty(); }
     }
     else if (act === 'del') {
-      var arr = tab === 'shows' ? state.shows : state.favs;
-      var name = (tab === 'shows' ? (titleOf(arr[i]) || arr[i].id) : arr[i].title) || 'this entry';
-      if (!confirm('Delete "' + name + '"?')) return;
-      arr.splice(i, 1);
-      if (tab === 'shows') { drawChips(); drawCards(); } else drawFavs();
+      if (!fav || !state.favs[i]) return;
+      if (!confirm('Delete "' + (state.favs[i].title || 'this entry') + '"?')) return;
+      state.favs.splice(i, 1);
+      drawFavs();
       markDirty();
     } else if (act === 'up' || act === 'down') {
       var j = act === 'up' ? i - 1 : i + 1;
-      if (j < 0 || j >= state.favs.length) return;
+      if (!fav || j < 0 || j >= state.favs.length) return;
       var tmp = state.favs[i];
       state.favs[i] = state.favs[j];
       state.favs[j] = tmp;
@@ -939,44 +1271,35 @@ code{background:#0e1216;padding:1px 5px;border-radius:4px}
   });
   function onEdit(e) {
     var t = e.target;
-    if (t.dataset && t.dataset.ss !== undefined) { if (e.type === 'change') stillsLoad(t.dataset.ss, Number(t.value)); return; }
-    if (t.dataset && t.dataset.pl !== undefined) { if (e.type === 'change') openPick(t.dataset.pl, t.value); return; }
-    if (t.id === 'search') { query = t.value; drawCards(); return; }
-    if (t.id === 'qs') { clearTimeout(qsTimer); var v = t.value; qsTimer = setTimeout(function () { qsSearch(v); }, 300); return; }
-    if (t.id === 'aq') { clearTimeout(aqTimer); var av = t.value; aqTimer = setTimeout(function () { aboutSearch(av); }, 300); return; }
-    if (t.id === 'bq') { clearTimeout(bqTimer); var bv = t.value; bqTimer = setTimeout(function () { bannerSearch(bv); }, 300); return; }
+    var ch = e.type === 'change';
+    if (t.dataset && t.dataset.ss !== undefined) { if (ch) stillsLoad(t.dataset.ss, Number(t.value)); return; }
+    if (t.dataset && t.dataset.pl !== undefined) { if (ch) openPick(t.dataset.pl, t.value); return; }
+    if (t.dataset && t.dataset.m !== undefined) { if (ch) modalSet(t.dataset.m, t.value); return; }
+    if (t.dataset && t.dataset.mo !== undefined) { if (ch) modalOrder(t.value); return; }
+    if (t.id === 'search') { query = t.value; drawGrid(); return; }
+    if (t.id === 'qs') { clearTimeout(qsTimer); var v = t.value; qsTimer = setTimeout(function () { qs.run(v); }, 300); return; }
+    if (t.id === 'aq') { clearTimeout(aqTimer); var av = t.value; aqTimer = setTimeout(function () { aq.run(av); }, 300); return; }
+    if (t.id === 'bq') { clearTimeout(bqTimer); var bv = t.value; bqTimer = setTimeout(function () { bq.run(bv); }, 300); return; }
     if (t.id === 'bioBox') { state.bio = t.value; markDirty(); return; }
     var f = t.dataset && t.dataset.f;
-    var card = t.closest && t.closest('.card');
+    var card = t.closest && t.closest('.fav');
     if (!f || !card) return;
     var i = Number(card.dataset.i);
-    var arr = tab === 'shows' ? state.shows : state.favs;
-    if (!arr[i]) return;
-    arr[i][f] = t.value;
-    if (tab === 'favs' && e.type === 'change' && (f === 'imdb' || f === 'img')) {
-      delete imgTried[arr[i].imdb.trim()];
+    if (!state.favs[i]) return;
+    state.favs[i][f] = t.value;
+    if (e.type === 'change' && (f === 'imdb' || f === 'img')) {
+      delete imgTried[state.favs[i].imdb.trim()];
       fillFavImgs();
-    }
-    if (tab === 'shows' && e.type === 'change') {
-      if (f === 'list') { drawChips(); drawCards(); }
-      else if (f === 'id') { fillTitles(); drawCards(); }
-      else if (f === 'j') {
-        var cur = arr[i];
-        var has = /^(19|20)\d\d$/.test(t.value.trim());
-        if (has && !cur.wasJ) {
-          arr.splice(i, 1);
-          var last = -1;
-          arr.forEach(function (s, k) { if (s.j.trim()) last = k; });
-          arr.splice(last + 1, 0, cur);
-          drawCards();
-        }
-        cur.wasJ = has;
-      }
     }
     markDirty();
   }
   $('editor').addEventListener('input', onEdit);
   $('editor').addEventListener('change', onEdit);
+  $('modal').addEventListener('input', onEdit);
+  $('modal').addEventListener('change', onEdit);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('modal').hidden) closeModal();
+  });
   window.addEventListener('beforeunload', function (e) {
     if (anyDirty()) { e.preventDefault(); e.returnValue = ''; }
   });
