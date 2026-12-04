@@ -68,6 +68,12 @@ main{max-width:1100px;margin:0 auto;padding:20px 16px 150px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:16px 14px}
 .tile{display:block;text-align:left;padding:0;background:none;border:0;color:var(--text);min-width:0}
 .tile:hover{border:0}
+.tile{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .15s}
+.tile.-pend{transform:scale(.96)}
+.tile.-drag{opacity:.3}
+.tile-ghost{position:fixed;z-index:80;margin:0;pointer-events:none;opacity:.96;transform:scale(1.06);transition:none;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+body.dragging{cursor:grabbing;-webkit-user-select:none;user-select:none}
+.hint{margin-top:8px}
 .pz{position:relative;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--s2);border:1px solid var(--line);flex:none}
 .pz img{width:100%;height:100%;object-fit:cover;display:block}
 .tile:hover .pz{border-color:var(--accent);box-shadow:0 0 0 2px rgba(77,142,255,.35)}
@@ -508,7 +514,7 @@ code{background:var(--bg);padding:1px 6px;border-radius:5px}
       box.innerHTML = '<div class="muted">Top of the list is the show you watched first. Use the arrows to reorder, or open a show and choose what you watched it before.</div>';
       return;
     }
-    box.innerHTML = '<input id="search" placeholder="Search in ' + esc(listLabel(listOf(view))) + '..." value="' + esc(query) + '" autocomplete="off">';
+    box.innerHTML = '<input id="search" placeholder="Search in ' + esc(listLabel(listOf(view))) + '..." value="' + esc(query) + '" autocomplete="off"><div class="muted hint">Hold a show, then drag it to a new spot to reorder the list.</div>';
   }
   function ratingBadge(s) {
     return s.r === '' ? '' : '<span class="bd r">&#9733; ' + esc(String(parseFloat(s.r))) + '</span>';
@@ -1293,6 +1299,160 @@ code{background:var(--bg);padding:1px 6px;border-radius:5px}
     }
     markDirty();
   }
+  var drag = null;
+  var dragHold = 0;
+  var dragClickBlock = 0;
+  var dragScrollRaf = 0;
+  function dragGrid() {
+    var g = $('grid');
+    return g ? g.querySelector('.grid') : null;
+  }
+  function dragRects(tiles) {
+    return tiles.map(function (t) { return t.getBoundingClientRect(); });
+  }
+  function dragFlip(tiles, first) {
+    tiles.forEach(function (t, k) {
+      var l = t.getBoundingClientRect();
+      var dx = first[k].left - l.left;
+      var dy = first[k].top - l.top;
+      if (!dx && !dy) return;
+      t.style.transition = 'none';
+      t.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      t.getBoundingClientRect();
+      t.style.transition = 'transform .18s ease';
+      t.style.transform = '';
+    });
+  }
+  function dragMoveGhost() {
+    if (!drag || !drag.ghost) return;
+    drag.ghost.style.left = (drag.x - drag.ox) + 'px';
+    drag.ghost.style.top = (drag.y - drag.oy) + 'px';
+  }
+  function dragOver() {
+    if (!drag || !drag.active) return;
+    var now = Date.now();
+    if (now - drag.swapAt < 140) return;
+    var el = document.elementFromPoint(drag.x, drag.y);
+    var t = el && el.closest ? el.closest('.tile') : null;
+    if (!t || t === drag.el || !drag.grid.contains(t)) return;
+    var tiles = Array.prototype.slice.call(drag.grid.querySelectorAll('.tile'));
+    var first = dragRects(tiles);
+    if (drag.el.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) t.parentNode.insertBefore(drag.el, t.nextSibling);
+    else t.parentNode.insertBefore(drag.el, t);
+    drag.swapAt = now;
+    dragFlip(tiles, first);
+  }
+  function dragScroll() {
+    dragScrollRaf = 0;
+    if (!drag || !drag.active) return;
+    var edge = 70;
+    var dy = 0;
+    if (drag.y < edge + 60) dy = -Math.ceil((edge + 60 - drag.y) / 5);
+    else if (drag.y > window.innerHeight - edge - 90) dy = Math.ceil((drag.y - (window.innerHeight - edge - 90)) / 5);
+    if (dy) {
+      window.scrollBy(0, Math.max(-24, Math.min(24, dy)));
+      dragOver();
+      dragScrollRaf = requestAnimationFrame(dragScroll);
+    }
+  }
+  function dragActivate() {
+    if (!drag) return;
+    dragHold = 0;
+    drag.active = true;
+    var r = drag.el.getBoundingClientRect();
+    drag.ox = drag.x - r.left;
+    drag.oy = drag.y - r.top;
+    var g = drag.el.cloneNode(true);
+    g.removeAttribute('data-act');
+    g.removeAttribute('data-i');
+    g.className = 'tile tile-ghost';
+    g.style.width = r.width + 'px';
+    drag.ghost = g;
+    document.body.appendChild(g);
+    drag.el.classList.remove('-pend');
+    drag.el.classList.add('-drag');
+    document.body.classList.add('dragging');
+    dragMoveGhost();
+    if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
+  }
+  function dragEnd(commit) {
+    if (!drag) return;
+    clearTimeout(dragHold);
+    dragHold = 0;
+    var d = drag;
+    drag = null;
+    d.el.classList.remove('-pend');
+    if (!d.active) return;
+    d.el.classList.remove('-drag');
+    if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+    document.body.classList.remove('dragging');
+    dragClickBlock = Date.now() + 400;
+    if (!commit) { drawGrid(); return; }
+    var tiles = Array.prototype.slice.call(d.grid.querySelectorAll('.tile'));
+    var items = tiles.map(function (t) { return state.shows[Number(t.getAttribute('data-i'))]; });
+    var changed = items.some(function (s, k) { return s !== d.items[k]; });
+    if (changed) {
+      items.forEach(function (s, k) { state.shows[d.slots[k]] = s; });
+      markDirty();
+    }
+    drawGrid();
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (drag || tab !== 'shows' || view === 'journal') return;
+    if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
+    var t = e.target.closest ? e.target.closest('.tile') : null;
+    var grid = dragGrid();
+    if (!t || !grid || !grid.contains(t)) return;
+    var tiles = Array.prototype.slice.call(grid.querySelectorAll('.tile'));
+    var slots = tiles.map(function (x) { return Number(x.getAttribute('data-i')); });
+    drag = {
+      el: t, grid: grid, id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY,
+      ox: 0, oy: 0, ghost: null, active: false, swapAt: 0, slots: slots,
+      items: slots.map(function (i) { return state.shows[i]; })
+    };
+    t.classList.add('-pend');
+    dragHold = setTimeout(dragActivate, 320);
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    if (!drag.active) {
+      if (Math.abs(drag.x - drag.sx) > 8 || Math.abs(drag.y - drag.sy) > 8) dragEnd(false);
+      return;
+    }
+    e.preventDefault();
+    dragMoveGhost();
+    dragOver();
+    if (!dragScrollRaf) dragScrollRaf = requestAnimationFrame(dragScroll);
+  });
+  document.addEventListener('pointerup', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    dragEnd(true);
+  });
+  document.addEventListener('pointercancel', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    dragEnd(!!drag.active);
+  });
+  document.addEventListener('touchmove', function (e) {
+    if (drag && drag.active && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('contextmenu', function (e) {
+    if (e.target.closest && e.target.closest('#grid .tile')) e.preventDefault();
+  });
+  document.addEventListener('dragstart', function (e) {
+    if (e.target.closest && e.target.closest('#grid .tile')) e.preventDefault();
+  });
+  document.addEventListener('click', function (e) {
+    if (Date.now() < dragClickBlock) {
+      dragClickBlock = 0;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && drag) dragEnd(false);
+  });
   $('editor').addEventListener('input', onEdit);
   $('editor').addEventListener('change', onEdit);
   $('modal').addEventListener('input', onEdit);
