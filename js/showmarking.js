@@ -216,6 +216,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const wdJumpMonthsEl = document.getElementById('wd-jump-months');
   const wdJumpYearsEl  = document.getElementById('wd-jump-years');
   const wdSeasonsEl    = document.getElementById('wd-seasons');
+  const wdReSeasonsEl  = document.getElementById('wd-reseasons');
+  const wdRewatchBtn   = document.getElementById('wd-rewatch-btn');
+  const wdSwitchEl     = document.getElementById('wd-switch');
+  const wdSwitchBtn    = document.getElementById('wd-switch-btn');
+  const wdSwitchLabel  = document.getElementById('wd-switch-label');
+  const wdSwitchMenu   = document.getElementById('wd-switch-menu');
   if (!watchdateToggle || !wdPopover || !wdCalendarEl) {
     return;
   }
@@ -235,6 +241,14 @@ document.addEventListener('DOMContentLoaded', () => {
   let wdStep = 'dates';
   let wdPicked = {};
   let wdTargets = [];
+  let wdRewatchOn = false;
+  let wdRePicked = {};
+  let wdReTargets = [];
+  let wdGroups = [];
+  let wdGroup = 'first';
+  let wdStore = {};
+  let wdFloors = {};
+  const WD_GROUP_LABELS = { first: 'First watch', re: 'Rewatch' };
   function wdFloorDate() {
     if (wdFloorOverride) return wdFloorOverride;
     const meta = window.tvboxShowMeta;
@@ -474,6 +488,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function wdPickedNumbers() {
     return seasonsData.map((s) => s.number).filter((n) => wdPicked[n]);
   }
+  function wdReNumbers() {
+    return seasonsData.map((s) => s.number).filter((n) => wdRePicked[n]);
+  }
   function renderWdSeasons() {
     wdSeasonsEl.innerHTML = seasonsData.map((s) =>
       '<button type="button" class="wd-season' + (wdPicked[s.number] ? ' -on' : '') +
@@ -481,29 +498,81 @@ document.addEventListener('DOMContentLoaded', () => {
       '" aria-pressed="' + (wdPicked[s.number] ? 'true' : 'false') + '">Season ' + s.number + '</button>'
     ).join('');
   }
+  function renderWdReSeasons() {
+    if (!wdReSeasonsEl) return;
+    wdReSeasonsEl.innerHTML = seasonsData.map((s) =>
+      '<button type="button" class="wd-season -re' + (wdRePicked[s.number] ? ' -on' : '') +
+      '" data-season-re="' + s.number + '" title="' + escapeText(seasonDisplayName(s)) +
+      '" aria-pressed="' + (wdRePicked[s.number] ? 'true' : 'false') + '">Season ' + s.number + '</button>'
+    ).join('');
+  }
+  function wdUpdateNext() {
+    if (wdSaveBtn) {
+      wdSaveBtn.disabled = wdStep === 'pick' && !(wdPickedNumbers().length || wdReNumbers().length);
+    }
+  }
   function setWdStep(step) {
     wdStep = step;
     wdPopover.classList.toggle('-pick', step === 'pick');
-    if (wdSaveBtn) {
-      wdSaveBtn.textContent = step === 'pick' ? 'Next' : 'Save';
-      wdSaveBtn.disabled = step === 'pick' && !wdPickedNumbers().length;
-    }
+    if (wdSaveBtn) wdSaveBtn.textContent = step === 'pick' ? 'Next' : 'Save';
+    if (wdSwitchEl) wdSwitchEl.hidden = !(step === 'dates' && wdGroups.length > 1);
+    wdUpdateNext();
   }
-  function wdGoToDates() {
-    const nums = wdPickedNumbers();
-    if (!nums.length) return;
-    wdTargets = nums;
+  function wdCloseSwitchMenu() {
+    if (wdSwitchMenu) wdSwitchMenu.hidden = true;
+    if (wdSwitchBtn) wdSwitchBtn.setAttribute('aria-expanded', 'false');
+  }
+  function wdSyncSwitch() {
+    if (wdSwitchLabel) wdSwitchLabel.textContent = WD_GROUP_LABELS[wdGroup];
+    if (wdSwitchMenu) {
+      wdSwitchMenu.querySelectorAll('[data-group]').forEach((b) => {
+        b.classList.toggle('-on', b.getAttribute('data-group') === wdGroup);
+      });
+    }
+    wdCloseSwitchMenu();
+  }
+  function wdSaveGroup() {
+    const st = wdStore[wdGroup];
+    if (!st) return;
+    st.start = wdRange.start;
+    st.end = wdRange.end;
+    st.field = wdActiveField;
+    st.view = new Date(wdView);
+  }
+  function wdLoadGroup(g) {
+    const st = wdStore[g];
+    wdGroup = g;
+    wdRange.start = st.start;
+    wdRange.end = st.end;
+    wdActiveField = st.field;
+    wdView = new Date(st.view.getFullYear(), st.view.getMonth(), 1);
+    wdFloorOverride = wdFloors[g] || null;
+    wdSyncSwitch();
+  }
+  function wdEarliestFloor(nums) {
     let floor = null;
     nums.forEach((n) => {
       const s = findSeason(n);
       const d = s && s.airDate ? fromISODate(String(s.airDate).slice(0, 10)) : null;
       if (d && (!floor || d < floor)) floor = d;
     });
-    wdFloorOverride = floor && floor <= WD_TODAY ? floor : null;
-    wdRange.start = null;
-    wdRange.end = null;
-    wdActiveField = 'start';
-    wdView = new Date(WD_TODAY);
+    return floor && floor <= WD_TODAY ? floor : null;
+  }
+  function wdGoToDates() {
+    const nums = wdPickedNumbers();
+    const reNums = wdReNumbers();
+    if (!nums.length && !reNums.length) return;
+    wdTargets = nums;
+    wdReTargets = reNums;
+    wdGroups = [];
+    if (nums.length) wdGroups.push('first');
+    if (reNums.length) wdGroups.push('re');
+    wdFloors = { first: wdEarliestFloor(nums), re: wdEarliestFloor(reNums) };
+    wdStore = {};
+    wdGroups.forEach((g) => {
+      wdStore[g] = { start: null, end: null, field: 'start', view: new Date(WD_TODAY) };
+    });
+    wdLoadGroup(wdGroups[0]);
     setWdStep('dates');
     updateWdStubs();
     renderWdCalendar();
@@ -520,7 +589,54 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       btn.classList.toggle('-on', !!wdPicked[n]);
       btn.setAttribute('aria-pressed', wdPicked[n] ? 'true' : 'false');
-      if (wdSaveBtn) wdSaveBtn.disabled = !wdPickedNumbers().length;
+      wdUpdateNext();
+    });
+  }
+  if (wdReSeasonsEl) {
+    wdReSeasonsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-season-re]');
+      if (!btn) return;
+      const n = parseInt(btn.getAttribute('data-season-re'), 10);
+      if (wdRePicked[n]) {
+        delete wdRePicked[n];
+      } else {
+        wdRePicked[n] = true;
+      }
+      btn.classList.toggle('-on', !!wdRePicked[n]);
+      btn.setAttribute('aria-pressed', wdRePicked[n] ? 'true' : 'false');
+      wdUpdateNext();
+    });
+  }
+  if (wdRewatchBtn) {
+    wdRewatchBtn.addEventListener('click', () => {
+      wdRewatchOn = !wdRewatchOn;
+      wdRePicked = {};
+      renderWdReSeasons();
+      wdPopover.classList.toggle('-rewatch', wdRewatchOn);
+      wdRewatchBtn.classList.toggle('-on', wdRewatchOn);
+      wdRewatchBtn.setAttribute('aria-pressed', wdRewatchOn ? 'true' : 'false');
+      wdUpdateNext();
+    });
+  }
+  if (wdSwitchBtn && wdSwitchMenu) {
+    wdSwitchBtn.addEventListener('click', () => {
+      const opening = wdSwitchMenu.hidden;
+      wdSwitchMenu.hidden = !opening;
+      wdSwitchBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    });
+    wdSwitchMenu.addEventListener('click', (e) => {
+      const opt = e.target.closest('[data-group]');
+      if (!opt) return;
+      const g = opt.getAttribute('data-group');
+      wdCloseSwitchMenu();
+      if (g === wdGroup || !wdStore[g]) return;
+      wdSaveGroup();
+      wdLoadGroup(g);
+      updateWdStubs();
+      renderWdCalendar();
+    });
+    wdPopover.addEventListener('click', (e) => {
+      if (!wdSwitchEl.contains(e.target)) wdCloseSwitchMenu();
     });
   }
   function openWatchedPopover(seasonNumber) {
@@ -528,6 +644,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const pick = !season && seasonsData.length > 0 && !!wdSeasonsEl;
     wdSeason = season ? season.number : null;
     wdTargets = season ? [season.number] : [];
+    wdReTargets = [];
+    wdGroups = [];
+    wdGroup = 'first';
+    wdStore = {};
+    wdFloors = {};
+    wdRewatchOn = false;
+    wdRePicked = {};
+    wdPopover.classList.remove('-rewatch');
+    if (wdRewatchBtn) {
+      wdRewatchBtn.classList.remove('-on');
+      wdRewatchBtn.setAttribute('aria-pressed', 'false');
+    }
+    wdCloseSwitchMenu();
     const titleEl = document.getElementById('show-title');
     const showName =
       (titleEl && titleEl.textContent) ||
@@ -565,6 +694,7 @@ document.addEventListener('DOMContentLoaded', () => {
       wdPicked = {};
       seasonsData.forEach((s) => { wdPicked[s.number] = true; });
       renderWdSeasons();
+      renderWdReSeasons();
     }
     setWdStep(pick ? 'pick' : 'dates');
     updateWdStubs();
@@ -573,6 +703,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function closeWatchedPopover() {
     watchdateToggle.checked = false;
+    wdCloseSwitchMenu();
   }
   if (wdCancelBtn) {
     wdCancelBtn.addEventListener('click', () => {
@@ -582,12 +713,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (wdQuickBtn) {
     wdQuickBtn.addEventListener('click', () => {
       const targets = wdTargets.slice();
+      const reTargets = wdReTargets.slice();
       wdRange.start = null;
       wdRange.end = null;
       updateWdStubs();
       closeWatchedPopover();
-      if (targets.length) {
+      if (targets.length || reTargets.length) {
         targets.forEach((n) => commitSeasonLog(n, { status: 'watched', start: null, end: null }));
+        reTargets.forEach((n) => commitRewatchLog(n, { status: 'watched', start: null, end: null }));
       } else {
         showAuthPrompt();
       }
@@ -599,12 +732,19 @@ document.addEventListener('DOMContentLoaded', () => {
         wdGoToDates();
         return;
       }
+      wdSaveGroup();
       const targets = wdTargets.slice();
-      const start = toISODate(wdRange.start);
-      const end   = toISODate(wdRange.end);
+      const reTargets = wdReTargets.slice();
+      const firstRange = wdStore.first || wdRange;
+      const reRange = wdStore.re || { start: null, end: null };
+      const start = toISODate(firstRange.start);
+      const end   = toISODate(firstRange.end);
+      const reStart = toISODate(reRange.start);
+      const reEnd   = toISODate(reRange.end);
       closeWatchedPopover();
-      if (targets.length) {
+      if (targets.length || reTargets.length) {
         targets.forEach((n) => commitSeasonLog(n, { status: 'watched', start: start, end: end }));
+        reTargets.forEach((n) => commitRewatchLog(n, { status: 'watched', start: reStart, end: reEnd }));
       } else {
         showAuthPrompt();
       }
@@ -924,7 +1064,30 @@ document.addEventListener('DOMContentLoaded', () => {
       if (box) box.classList.remove('-has-img');
     }, true);
   }
+  const seasonRewatchLogs = {};
+  function commitRewatchLog(n, patch) {
+    const entry = normalizeSeasonEntry(Object.assign({}, seasonRewatchLogs[n] || {}, patch));
+    const api = window.tvboxSeasons;
+    if (api && typeof api.onSaveRewatch === 'function') {
+      let ok;
+      try {
+        ok = api.onSaveRewatch(n, entry);
+      } catch (err) {
+        ok = false;
+      }
+      if (ok !== false) {
+        if (entry) {
+          seasonRewatchLogs[n] = entry;
+        } else {
+          delete seasonRewatchLogs[n];
+        }
+        return;
+      }
+    }
+    showAuthPrompt();
+  }
   const seasonsApi = window.tvboxSeasons = window.tvboxSeasons || {};
+  seasonsApi.getRewatchLog = (n) => (seasonRewatchLogs[n] ? Object.assign({}, seasonRewatchLogs[n]) : null);
   seasonsApi.setLog  = (n, entry) => setSeasonLog(n, entry);
   seasonsApi.setLogs = (map) => {
     Object.keys(map || {}).forEach((k) => setSeasonLog(parseInt(k, 10), map[k]));

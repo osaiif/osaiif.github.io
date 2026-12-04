@@ -239,6 +239,147 @@
         align-items: center;
       }
     }
+    .wd-reseasons {
+      display: none;
+    }
+    .watchdate-popover.-pick.-rewatch .wd-reseasons {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+      gap: 6px;
+      padding-top: 11px;
+      border-top: 1px solid #1a2333;
+    }
+    .wd-season.-re.-on {
+      background-color: #ffffff;
+      color: #0b121e;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .wd-season.-re:not(.-on):hover {
+        color: #ffffff;
+      }
+      .wd-season.-re.-on:hover {
+        background-color: #e4e7ee;
+      }
+    }
+    .wd-rewatch-btn {
+      all: unset;
+      box-sizing: border-box;
+      display: none;
+      width: 100%;
+      text-align: center;
+      font-family: var(--font-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px;
+      border-radius: 6px;
+      color: #b3c2db;
+      background-color: rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .watchdate-popover.-pick .wd-rewatch-btn {
+      display: block;
+    }
+    .wd-rewatch-btn.-on {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .wd-rewatch-btn:hover {
+        color: #ffffff;
+      }
+    }
+    .wd-switch {
+      position: relative;
+    }
+    .wd-switch[hidden],
+    .wd-switch-menu[hidden] {
+      display: none;
+    }
+    .wd-switch-btn {
+      all: unset;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-family: var(--font-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .wd-switch-btn svg {
+      flex: none;
+      width: 12px;
+      height: 12px;
+      transition: transform 0.15s ease;
+    }
+    .wd-switch-btn[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .wd-switch-btn:hover {
+        background-color: rgba(255, 255, 255, 0.09);
+      }
+    }
+    .wd-switch-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 5;
+      padding: 4px;
+      border-radius: 8px;
+      background-color: #131924;
+      border: 1px solid #1e2a3e;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    }
+    .wd-switch-opt {
+      all: unset;
+      box-sizing: border-box;
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 9px;
+      border-radius: 6px;
+      font-family: var(--font-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #b3c2db;
+      cursor: pointer;
+    }
+    .wd-switch-opt.-on {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .wd-switch-opt:not(.-on):hover {
+        color: #ffffff;
+      }
+    }
+    @media (min-width: 1024px) {
+      .watchdate-popover > .wd-switch {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: end;
+      }
+      #watchdate-toggle:checked ~ .watchdate-popover.-pick {
+        grid-template-rows: none;
+      }
+      .watchdate-popover.-pick > .wd-seasons,
+      .watchdate-popover.-pick > .wd-reseasons,
+      .watchdate-popover.-pick > .wd-rewatch-btn,
+      .watchdate-popover.-pick > .wd-actions {
+        grid-column: 1;
+        grid-row: auto;
+      }
+    }
   </style>
 </head>
 <body>
@@ -332,6 +473,17 @@
               </div>
             </div>
             <div class="wd-seasons" id="wd-seasons"></div>
+            <div class="wd-reseasons" id="wd-reseasons"></div>
+            <div class="wd-switch" id="wd-switch" hidden>
+              <button type="button" class="wd-switch-btn" id="wd-switch-btn" aria-haspopup="listbox" aria-expanded="false">
+                <span id="wd-switch-label">First watch</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="wd-switch-menu" id="wd-switch-menu" role="listbox" hidden>
+                <button type="button" class="wd-switch-opt -on" data-group="first" role="option">First watch</button>
+                <button type="button" class="wd-switch-opt" data-group="re" role="option">Rewatch</button>
+              </div>
+            </div>
             <div class="wd-stub-row">
               <button type="button" class="wd-stub -active" id="wd-field-start" data-field="start">
                 <span class="wd-stub-label">Started</span>
@@ -344,6 +496,7 @@
               </button>
             </div>
             <div class="wd-calendar" id="wd-calendar"></div>
+            <button type="button" class="wd-rewatch-btn" id="wd-rewatch-btn" aria-pressed="false">Rewatch</button>
             <div class="wd-actions">
               <button type="button" class="wd-btn -ghost" id="wd-cancel-btn">Cancel</button>
               <button type="button" class="wd-btn -primary" id="wd-save-btn">Save</button>
@@ -1087,6 +1240,6 @@ showCopied();
     })();
   </script>
 <script src="/js/auth.js?v=1"></script>
-<script src="/js/showmarking.js?v=9"></script>
+<script src="/js/showmarking.js?v=10"></script>
 </body>
 </html>

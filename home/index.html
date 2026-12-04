@@ -49,7 +49,7 @@
     }
     .paper-lead {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-      padding: 10px 0 18px;
+      padding: 10px 0 12px;
     }
     .paper-story {
       grid-template-columns: 42% minmax(0, 1fr);
@@ -85,6 +85,11 @@
       grid-row: 2;
       aspect-ratio: 16 / 10;
       max-height: min(52vh, 380px);
+    }
+    .paper-lead .paper-img.-loaded {
+      aspect-ratio: auto;
+      max-height: none;
+      object-fit: contain;
     }
     .paper-lead .paper-body {
       grid-column: 1;
@@ -199,8 +204,8 @@
       height: 12px;
     }
     .discover-row.-pills {
-      margin-top: 12px;
-      margin-bottom: 10px;
+      margin-top: 8px;
+      margin-bottom: 6px;
     }
     @media (max-width: 720px) {
       .paper-grid {
@@ -811,7 +816,7 @@ showCopied();
         { title: 'Popular Shows', path: '/tv/popular' },
         { title: 'Short Binges', path: discoverPath('with_status=3&sort_by=popularity.desc&vote_average.gte=7.3&vote_count.gte=200'), pages: 2, enrich: shortCheck, min: 5, posterOnly: true, hideGenres: true, shuffle: true },
         { title: 'Ended Recently', path: discoverPath('with_status=3&air_date.gte=' + isoDate(-60) + '&air_date.lte=' + isoDate(0) + '&sort_by=popularity.desc&vote_count.gte=200'), posterOnly: true, hideGenres: true },
-        { guide: true, title: 'Calendar' }
+        { guide: true, title: 'Release Calendar' }
       ];
       function filterRow(rowDef, shows) {
         return shows.filter(function (show) {
@@ -1090,6 +1095,7 @@ showCopied();
           img.addEventListener('error', function () { img.removeAttribute('src'); });
           img.alt = '';
           img.decoding = 'async';
+          if (lead) img.addEventListener('load', function () { img.classList.add('-loaded'); });
           var body = el('div', 'paper-body');
           body.appendChild(el('h3', 'paper-headline', item.webTitle));
           var summary = plain(item.fields.trailText);
