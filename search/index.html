@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://www.themoviedb.org">
   <link rel="preconnect" href="https://api.themoviedb.org" crossorigin>
   <link rel="preconnect" href="https://image.tmdb.org">
-  <link rel="preload" as="script" href="/js/search.js?v=16">
+  <link rel="preload" as="script" href="/js/search.js?v=17">
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Stack+Sans+Headline:wght@400&display=swap" rel="stylesheet">
   <style>
     #results-container.results-container {
@@ -35,6 +35,7 @@
       background: none;
       box-shadow: none;
       border: 1px solid transparent;
+      position: relative;
       width: 300px;
       box-sizing: border-box;
       transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -93,6 +94,9 @@
       flex: none;
     }
     #results-container .rating {
+      position: absolute;
+      right: 0.45rem;
+      bottom: 0.45rem;
       display: inline-flex;
       align-items: center;
       gap: 0.25rem;
@@ -133,6 +137,18 @@
       opacity: 0.55;
       margin-top: 0;
     }
+    #results-container .result-item.-rated .creator {
+      padding-right: 2.8rem;
+    }
+    #results-container .result-item.-nocreator {
+      align-items: center;
+    }
+    #results-container .result-item.-nocreator.-bare .overview {
+      display: none;
+    }
+    #results-container .result-item.-nocreator.-rated .overview {
+      padding-right: 2.8rem;
+    }
     #results-container .creator-badge {
       opacity: 0.9;
       min-width: 0;
@@ -153,7 +169,7 @@
       justify-content: center;
       width: 56px;
       height: 56px;
-      border-radius: 0;
+      border-radius: 50%;
       overflow: hidden;
       background-color: #191f29;
       box-shadow: none;
@@ -490,7 +506,7 @@ showCopied();
     }
   })();
   </script>
-  <script src="/js/search.js?v=16"></script>
+  <script src="/js/search.js?v=17"></script>
 <script src="/js/auth.js?v=1"></script>
 </body>
 </html>

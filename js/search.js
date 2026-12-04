@@ -616,6 +616,7 @@
     el.setAttribute('data-id', item.id);
     var posterSrc = item.poster_path ? IMG_BASE + item.poster_path : 'poster-placeholder.jpg';
     var rating = formatRating(item.vote_average, item.vote_count);
+    if (rating) el.classList.add('-rated');
     el.innerHTML =
       '<img class="poster" src="' + posterSrc + '" alt="' + escapeHtml(title) + '" loading="lazy" decoding="async">' +
       '<div class="details">' +
@@ -623,7 +624,6 @@
           '<h2 class="title">' + escapeHtml(title) + '</h2>' +
           '<div class="meta">' +
             '<span class="kind">' + escapeHtml(kindLabel(item) + (yearFromDate(date) ? ' | ' + yearFromDate(date) : '')) + '</span>' +
-            (rating ? '<span class="rating numbers">' + STAR_ICON_SVG + rating + '</span>' : '') +
           '</div>' +
         '</div>' +
         '<p class="overview">' + escapeHtml(item.overview || '') + '</p>' +
@@ -631,7 +631,8 @@
           '<span>' + (isMovie ? 'Directed by' : 'Created by') + '</span>' +
           '<span class="creator-badge -loading">…</span>' +
         '</div>' +
-      '</div>';
+      '</div>' +
+      (rating ? '<span class="rating numbers">' + STAR_ICON_SVG + rating + '</span>' : '');
     return el;
   }
   function buildSaifCard() {
@@ -659,6 +660,7 @@
   function removeCreator(card) {
     var creator = card.querySelector('.creator');
     if (creator) creator.remove();
+    card.classList.add('-nocreator');
   }
   function loadDetails(card) {
     var type = card.getAttribute('data-lazy');
