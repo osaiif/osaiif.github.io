@@ -735,7 +735,7 @@
     if (configRequested) return;
     configRequested = true;
     loadCountries().then(function (list) {
-      countryList = list;
+      countryList = list.map(function (c) { return [c[0], String(c[1]).replace(/\s*\([^)]*\)/g, '').trim()]; });
       renderCountryOptions();
     }).catch(function () {});
     loadLanguages().then(function (list) {
