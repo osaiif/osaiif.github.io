@@ -8,7 +8,8 @@
   var ALWAYS_OFF_TAG = /^(politics\/|society\/rape$|society\/violence-against-women-and-girls$|world\/metoo-movement$|uk\/monarchy$|uk\/duchess-of-cambridge$|lifeandstyle\/(celebrity|relationships|divorce|sex)$)/i;
   var SPORT_TAG = /^(sport|football)\//i;
   var SOFT_OFF_TAG = /^(travel|fashion|music|stage|artanddesign|culture\/music|culture\/stage)\//i;
-  var OFF_NEWS_TEXT = /\b(trump|biden|putin|starmer|farage|vance|netanyahu|zelensky\w*|iran\w*|israel\w*|gaza|hamas|ukrain\w*|russia\w*|elections?|parliament\w*|prime minister|politic\w*|armed forces|raf|troops|terror\w*|airstrikes?|missiles?|nato|government|white house|pentagon|licence fee|license fee|bbc chair|director[- ]general|royal family|king charles|queen camilla|princess of wales|prince (?:william|harry|andrew|george|louis)|duke of|duchess of|kensington palace|buckingham palace|windsor castle|sussex(?:es)?|royals?|monarch\w*|premier league|champions league|world cup|olympic\w*|formula one|f1|cricket|rugby|tennis|wimbledon|grand slam|atp|wta|golf|nfl|nba|nascar|ufc|boxing|marathon|athletics|match of the day|football|footballers?|plane crash|air crash|helicopter crash|airlines?|flights?|earthquake|hurricane|wildfires?|floods?|death toll|shooting|stabbing|covid|nhs|economy|inflation|tariffs?|stock market|walliams|russell brand|allegations?|accus\w*|groom\w*|abuse|rape|assault|harass\w*|cover-up|obituary)\b/i;
+  var OFF_NEWS_TEXT = /\b(trump|biden|putin|starmer|farage|vance|netanyahu|zelensky\w*|iran\w*|israel\w*|gaza|hamas|ukrain\w*|russia\w*|elections?|parliament\w*|prime minister|politic\w*|armed forces|raf|troops|terror\w*|airstrikes?|missiles?|nato|government|white house|pentagon|licence fee|license fee|bbc chair|director[- ]general|royal family|king charles|queen camilla|princess of wales|prince (?:william|harry|andrew|george|louis)|duke of|duchess of|kensington palace|buckingham palace|windsor castle|sussex(?:es)?|royals?|monarch\w*|premier league|champions league|world cup|olympic\w*|formula one|f1|cricket|rugby|tennis|wimbledon|grand slam|atp|wta|golf|nfl|nba|nascar|ufc|boxing|marathon|athletics|match of the day|football|footballers?|plane crash|air crash|helicopter crash|airlines?|flights?|earthquake|hurricane|wildfires?|floods?|death toll|shooting|stabbing|covid|nhs|economy|inflation|tariffs?|stock market|walliams|russell brand|allegations?|accus\w*|groom\w*|abuse|rape|assault|harass\w*|cover-up|obituary|died|dies|passed away|passes away|funeral|memorial|mourn\w*|tributes?|in memoriam|death of|his death|her death|their death|the death|['’]s death)\b/i;
+  var LIVE_TITLE = /(?:[–—-]|\|)\s*live\s*$|^live\s*:|\bliveblog\b|\blive blog\b|\bas it happened\b/i;
   var SCANDAL_TEXT = /\b(rape[ds]?|raping|gang-raped|assaults?|assaulted|harass\w*|groom\w*|abus\w*|allegations?|alleged|molest\w*|misconduct)\b/i;
   function isPerson(t) {
     return t.keywordType === 'person';
@@ -41,6 +42,8 @@
     var tags = item.tags || [];
     var text = (item.webTitle || '') + ' ' + plainText(item.fields && item.fields.trailText);
     if (item.sectionId !== 'film' && item.sectionId !== 'tv-and-radio') return false;
+    if (item.type && item.type !== 'article') return false;
+    if (LIVE_TITLE.test(item.webTitle || '')) return false;
     var radio = tags.some(function (t) {
       var id = t.id || '';
       if (SECTION_TAG.test(id)) return false;
