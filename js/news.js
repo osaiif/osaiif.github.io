@@ -4,6 +4,7 @@
   var RADIO_TEXT = /\b(?:radio(?! times)|podcasts?|bbc sounds|djs?|audiobooks?|desert island discs|woman'?s hour|the archers|today programme|test match special|5 live|talksport|lbc|spotify)\b/i;
   var RADIO_TAG = /(radio|podcast|sounds|audio)/i;
   var SECTION_TAG = /^tv-and-radio\/tv-and-radio$/i;
+  var TV_ORG_TAG = /^tv-and-radio\/(bbc|bbc-[a-z0-9-]+|itv|itv-[a-z0-9-]+|itv[0-9]+|channel-[a-z0-9-]+|channel[0-9]+|sky|sky-[a-z0-9-]+|gb-news|talktv|ofcom|television-industry|tv-industry|media-regulation|tv-news|news-broadcasting|television-ratings|tv-ratings|tv-licensing|broadcasting|tv-presenters|tv-personalities)$/i;
   var ALWAYS_OFF_TAG = /^(politics\/|society\/rape$|society\/violence-against-women-and-girls$|world\/metoo-movement$|uk\/monarchy$|uk\/duchess-of-cambridge$|lifeandstyle\/(celebrity|relationships|divorce|sex)$)/i;
   var SPORT_TAG = /^(sport|football)\//i;
   var SOFT_OFF_TAG = /^(travel|fashion|music|stage|artanddesign|culture\/music|culture\/stage)\//i;
@@ -19,7 +20,7 @@
   function isTvTag(t) {
     var id = t.id || '';
     if (id === 'culture/television' || id === 'culture/australian-television') return true;
-    if (!/^tv-and-radio\//i.test(id) || SECTION_TAG.test(id) || isPerson(t)) return false;
+    if (!/^tv-and-radio\//i.test(id) || SECTION_TAG.test(id) || TV_ORG_TAG.test(id) || isPerson(t)) return false;
     return !RADIO_TAG.test(id.replace(/^tv-and-radio\//i, ''));
   }
   function pad(n) {
@@ -51,7 +52,7 @@
     var tv = tags.some(isTvTag);
     if (!film && !tv) return false;
     if (SCANDAL_TEXT.test(text)) return false;
-    if (film) return true;
+    if (film) return !OFF_NEWS_TEXT.test(text);
     if (tags.some(function (t) { return SPORT_TAG.test(t.id || ''); })) return false;
     if (tags.some(function (t) { return SOFT_OFF_TAG.test(t.id || ''); }) && !tags.some(function (t) { return t.id === 'culture/television'; })) return false;
     return !OFF_NEWS_TEXT.test(text);
