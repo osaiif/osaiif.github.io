@@ -1,6 +1,9 @@
 (function () {
   var GUARDIAN_KEY = '8ebcb3a0-fa93-4174-b9b6-1966b300fe4f';
   var DAYS_BACK = 7;
+  var MIN_ITEMS = 4;
+  var OFF_SECTION = /^(politics|us-news|uk-news|uk|world|australia-news|society|law|business|money|technology|science|environment|sport|football|music|stage|artanddesign|books|fashion|travel|food|lifeandstyle|education|global-development|news|commentisfree|cities|inequality|healthcare|health)\//i;
+  var REVIEW_TAG = /^tone\/reviews$/i;
   var RADIO_TEXT = /\b(?:radio(?! times)|podcasts?|bbc sounds|djs?|audiobooks?|desert island discs|woman'?s hour|the archers|today programme|test match special|5 live|talksport|lbc|spotify)\b/i;
   var RADIO_TAG = /(radio|podcast|sounds|audio)/i;
   var SECTION_TAG = /^tv-and-radio\/tv-and-radio$/i;
@@ -36,7 +39,7 @@
   function guardianUrl() {
     var d = startDate();
     var from = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-    return 'https://content.guardianapis.com/search?section=film%7Ctv-and-radio&tag=type%2Farticle&order-by=newest&page-size=100&from-date=' + from + '&show-tags=keyword&show-fields=trailText,thumbnail&api-key=' + GUARDIAN_KEY;
+    return 'https://content.guardianapis.com/search?section=film%7Ctv-and-radio&tag=type%2Farticle&order-by=newest&page-size=100&from-date=' + from + '&show-tags=keyword%2Ctone&show-fields=trailText,thumbnail&api-key=' + GUARDIAN_KEY;
   }
   function isRelated(item) {
     var tags = item.tags || [];
@@ -59,6 +62,15 @@
     if (tags.some(function (t) { return SPORT_TAG.test(t.id || ''); })) return false;
     if (tags.some(function (t) { return SOFT_OFF_TAG.test(t.id || ''); }) && !tags.some(function (t) { return t.id === 'culture/television'; })) return false;
     return !OFF_NEWS_TEXT.test(text);
+  }
+  function offTags(item) {
+    return (item.tags || []).filter(function (t) { return OFF_SECTION.test(t.id || ''); });
+  }
+  function isReview(item) {
+    return (item.tags || []).some(function (t) { return REVIEW_TAG.test(t.id || ''); });
+  }
+  function isFocused(item) {
+    return offTags(item).length === 0 || isReview(item);
   }
   function isRecent(item) {
     var d = new Date(item.webPublicationDate);
@@ -100,9 +112,25 @@
         return res.json();
       })
       .then(function (data) {
-        return ((data.response && data.response.results) || []).filter(function (item) {
+        var all = (data.response && data.response.results) || [];
+        var base = all.filter(function (item) {
           return item && item.webTitle && isHttps(item.webUrl) && item.fields && isHttps(item.fields.thumbnail) && isRecent(item) && isRelated(item);
         });
+        var focused = base.filter(isFocused);
+        if (/[?&]newsdebug\b/.test(window.location.search)) {
+          console.table(all.map(function (i) {
+            return {
+              title: i.webTitle,
+              type: i.type,
+              passedBase: base.indexOf(i) !== -1,
+              shown: focused.indexOf(i) !== -1,
+              offTags: offTags(i).map(function (t) { return t.id; }).join(' '),
+              allTags: (i.tags || []).map(function (t) { return t.id; }).join(' ')
+            };
+          }));
+        }
+        if (focused.length >= MIN_ITEMS) return focused;
+        return focused.concat(base.filter(function (i) { return focused.indexOf(i) === -1; }).slice(0, MIN_ITEMS - focused.length));
       });
   }
   function buildItem(item, href, external) {
