@@ -248,7 +248,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let wdGroup = 'first';
   let wdStore = {};
   let wdFloors = {};
-  const WD_GROUP_LABELS = { first: 'First watch', re: 'Rewatched' };
+  const WD_GROUP_LABELS = { first: 'First watch', re: 'Second watch' };
   function wdFloorDate() {
     if (wdFloorOverride) return wdFloorOverride;
     const meta = window.tvboxShowMeta;
