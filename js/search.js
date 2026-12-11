@@ -574,7 +574,7 @@
   function kindLabel(item) {
     if (item.media_type === 'person') return 'Person';
     if (isAnime(item)) return item.media_type === 'movie' ? 'Anime Movie' : 'Anime';
-    return item.media_type === 'movie' ? 'Movie' : 'TV';
+    return item.media_type === 'movie' ? 'Movie' : 'Show';
   }
   function itemHref(item) {
     if (item.media_type === 'movie') return '/m/?id=' + item.id;
