@@ -36,6 +36,12 @@
       right: -1.5px;
       height: var(--chart-h);
     }
+    .profile-list-link {
+      display: grid;
+      text-decoration: none;
+      color: inherit;
+      border-radius: 4px;
+    }
     .journal-year-divider {
       height: 1px;
       background: rgba(255, 255, 255, 0.12);
@@ -543,13 +549,13 @@
   </section>
   <section class="profile-dnf">
     <h2 class="section-heading"><a href="/u/saif/dnf/" class="section-heading-link">Did Not Finish</a></h2>
-    <div class="poster-grid favorites-grid" id="index-dnf-grid">
-    </div>
+    <a href="/u/saif/dnf/" class="poster-grid favorites-grid profile-list-link" id="index-dnf-grid" aria-label="Did Not Finish">
+    </a>
   </section>
   <section class="profile-watchlist">
     <h2 class="section-heading"><a href="/u/saif/watchlist/" class="section-heading-link">Watchlist</a></h2>
-    <div class="poster-grid favorites-grid" id="index-watchlist-grid">
-    </div>
+    <a href="/u/saif/watchlist/" class="poster-grid favorites-grid profile-list-link" id="index-watchlist-grid" aria-label="Watchlist">
+    </a>
   </section>
   </div>
   </div>
@@ -647,9 +653,7 @@ showCopied();
           var titleAttr = escapeHtml(s.title);
           return (
             '<div class="card">' +
-              '<a href="/u/saif/' + listKey + '/">' +
-                '<img src="' + s.src + '" alt="' + titleAttr + '" width="150" height="225" decoding="async" loading="lazy">' +
-              '</a>' +
+              '<img src="' + s.src + '" alt="' + titleAttr + '" width="150" height="225" decoding="async" loading="lazy">' +
             '</div>'
           );
         }).join('');

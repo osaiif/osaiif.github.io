@@ -11,6 +11,11 @@
       location.replace('/u/saif/rating/?stars=' + r[1] + location.hash);
       return;
     }
+    var a = location.pathname.match(/^\/news\/article\/([a-z0-9][a-z0-9\-]*)\/?$/i);
+    if (a) {
+      location.replace('/news/article/?s=' + a[1].toLowerCase() + location.hash);
+      return;
+    }
     var m = location.pathname.match(/^\/(p|g|y|m|show|ep)\/([^\/]+)\/?$/);
     if (!m) return;
     var key = m[1] === 'y' ? 'y' : 's';

@@ -264,8 +264,6 @@
       -webkit-line-clamp: 2;
     }
     .show-actions[hidden] { display: none; }
-    #show-genres.-plain .genre-tag { color: rgba(255, 255, 255, 0.6); font-weight: 400; }
-    #show-meta a { color: inherit; }
     .movie-tagline { margin: 0 0 10px; font-size: 13px; color: rgba(255, 255, 255, 0.6); font-style: italic; }
     .movie-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; margin: 0 0 32px; }
     .movie-detail { min-width: 0; }
@@ -337,7 +335,7 @@
       <div class="show-hero-info">
         <h1 id="show-title" class="show-title"></h1>
         <div id="show-meta" class="show-meta"></div>
-        <div id="show-genres" class="show-genres -plain"></div>
+        <div id="show-genres" class="show-genres"></div>
         <div class="show-actions" id="movie-actions" hidden>
           <button type="button" id="trailer-btn" class="trailer-btn" aria-label="Watch trailer on YouTube" hidden>
             <svg class="trailer-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
@@ -950,13 +948,14 @@ showCopied();
         var year = movie.release_date ? movie.release_date.slice(0, 4) : '';
         var runtime = formatRuntime(movie.runtime);
         var metaParts = [];
-        if (year) metaParts.push('<span class="numbers">' + escapeHtml(year) + '</span>');
+        if (/^\d{4}$/.test(year)) metaParts.push('<span class="numbers"><a href="/y/?y=' + year + '&amp;media=movie">' + year + '</a></span>');
+        else if (year) metaParts.push('<span class="numbers">' + escapeHtml(year) + '</span>');
         if (runtime) metaParts.push('<span class="numbers">' + escapeHtml(runtime) + '</span>');
         if (movie.status && movie.status !== 'Released') metaParts.push('<span>' + escapeHtml(movie.status) + '</span>');
         document.getElementById('show-meta').innerHTML = metaParts.join('<span class="show-meta-dot">·</span>');
         var genres = movie.genres || [];
         document.getElementById('show-genres').innerHTML = genres.map(function (g) {
-          return '<span class="genre-tag">' + escapeHtml(g.name) + '</span>';
+          return '<a class="genre-tag" href="/g/?s=' + slugify(g.name) + '&amp;media=movie">' + escapeHtml(g.name) + '</a>';
         }).join('<span class="genre-sep">·</span>');
         document.getElementById('show-rating-value').textContent = movie.vote_average ? (movie.vote_average / 2).toFixed(1) : '–';
         document.getElementById('movie-runtime-value').textContent = runtime || '–';

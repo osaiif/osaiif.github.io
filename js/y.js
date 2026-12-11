@@ -252,7 +252,31 @@
   var MAX_PAGES = 500;
   var NOW_YEAR = new Date().getFullYear();
   var CONFIG_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-  var GENRES = [
+  var IS_MOVIE = new URLSearchParams(window.location.search).get('media') === 'movie';
+  var DATE_KEY = IS_MOVIE ? 'primary_release_date' : 'first_air_date';
+  var ITEM_LABEL = IS_MOVIE ? 'movies' : 'shows';
+  var MOVIE_GENRES = [
+    { id: 28, name: 'Action' },
+    { id: 12, name: 'Adventure' },
+    { id: 16, name: 'Animation' },
+    { id: 35, name: 'Comedy' },
+    { id: 80, name: 'Crime' },
+    { id: 99, name: 'Documentary' },
+    { id: 18, name: 'Drama' },
+    { id: 10751, name: 'Family' },
+    { id: 14, name: 'Fantasy' },
+    { id: 36, name: 'History' },
+    { id: 27, name: 'Horror' },
+    { id: 10402, name: 'Music' },
+    { id: 9648, name: 'Mystery' },
+    { id: 10749, name: 'Romance' },
+    { id: 878, name: 'Science Fiction' },
+    { id: 10770, name: 'TV Movie' },
+    { id: 53, name: 'Thriller' },
+    { id: 10752, name: 'War' },
+    { id: 37, name: 'Western' }
+  ];
+  var GENRES = IS_MOVIE ? MOVIE_GENRES : [
     { id: 10759, name: 'Action & Adventure' },
     { id: 16, name: 'Animation' },
     { id: 35, name: 'Comedy' },
@@ -273,9 +297,9 @@
   var SORTS = [
     ['popularity.desc', 'Most popular'],
     ['vote_count.desc', 'Top rated'],
-    ['first_air_date.desc', 'Newest first'],
-    ['first_air_date.asc', 'Oldest first'],
-    ['name.asc', 'Title A–Z']
+    [DATE_KEY + '.desc', 'Newest first'],
+    [DATE_KEY + '.asc', 'Oldest first'],
+    [IS_MOVIE ? 'title.asc' : 'name.asc', 'Title A–Z']
   ];
   var STATUSES = [
     ['0', 'Returning series'],
@@ -493,15 +517,20 @@
       if (trigger) trigger.focus();
     });
   }
+  function itemName(item) {
+    return IS_MOVIE ? item.title : item.name;
+  }
   function cardHtml(show) {
-    var year = show.first_air_date ? show.first_air_date.slice(0, 4) : '';
+    var date = IS_MOVIE ? show.release_date : show.first_air_date;
+    var name = itemName(show);
+    var year = date ? date.slice(0, 4) : '';
     var rating = show.vote_count > 0 && show.vote_average > 0 ? (show.vote_average / 2).toFixed(1) : '';
     var poster = show.poster_path
       ? '<img src="' + IMG_BASE + show.poster_path + '" alt="" loading="lazy" decoding="async">'
-      : '<span class="cg-initials">' + escapeHtml(initials(show.name)) + '</span>';
-    return '<a class="cg-card" href="/show/?id=' + show.id + '">' +
-      '<span class="cg-poster" data-initials="' + escapeHtml(initials(show.name)) + '">' + poster + '</span>' +
-      '<span class="cg-card-title">' + escapeHtml(show.name) + '</span>' +
+      : '<span class="cg-initials">' + escapeHtml(initials(name)) + '</span>';
+    return '<a class="cg-card" href="' + (IS_MOVIE ? '/m/?id=' : '/show/?id=') + show.id + '">' +
+      '<span class="cg-poster" data-initials="' + escapeHtml(initials(name)) + '">' + poster + '</span>' +
+      '<span class="cg-card-title">' + escapeHtml(name) + '</span>' +
       '<span class="cg-card-meta">' +
         (year ? '<span class="numbers">' + year + '</span>' : '') +
         (rating ? '<span class="cg-rating numbers">' + STAR_SVG + rating + '</span>' : '') +
@@ -570,8 +599,8 @@
     if (/^[A-Z]{2}$/.test(country)) state.country = country;
     var lang = (params.get('lang') || '').toLowerCase();
     if (/^[a-z]{2,3}$/.test(lang)) state.lang = lang;
-    if (validOption(STATUSES, params.get('status') || '')) state.status = params.get('status');
-    if (validOption(TYPES, params.get('type') || '')) state.type = params.get('type');
+    if (!IS_MOVIE && validOption(STATUSES, params.get('status') || '')) state.status = params.get('status');
+    if (!IS_MOVIE && validOption(TYPES, params.get('type') || '')) state.type = params.get('type');
     if (validOption(RATINGS, params.get('rating') || '')) state.rating = params.get('rating');
     if (validOption(SORTS, params.get('sort') || '')) state.sort = params.get('sort');
   })();
@@ -603,6 +632,7 @@
   }
   function filterQuery() {
     var q = [];
+    if (IS_MOVIE) q.push('media=movie');
     if (state.genre) q.push('genre=' + state.genre);
     if (state.country) q.push('country=' + state.country);
     if (state.lang) q.push('lang=' + state.lang);
@@ -689,14 +719,14 @@
   function buildQuery(pageNumber) {
     var q = [
       'include_adult=false',
-      'include_null_first_air_dates=false',
+      IS_MOVIE ? 'include_video=false' : 'include_null_first_air_dates=false',
       'language=en-US',
       'sort_by=' + state.sort,
       'page=' + pageNumber
     ];
     if (year !== null) {
-      q.push('first_air_date.gte=' + year + '-01-01');
-      q.push('first_air_date.lte=' + year + '-12-31');
+      q.push(DATE_KEY + '.gte=' + year + '-01-01');
+      q.push(DATE_KEY + '.lte=' + year + '-12-31');
     }
     var g = genreBySlug(state.genre);
     if (g) q.push('with_genres=' + g.id);
@@ -726,7 +756,7 @@
     loading = true;
     failed = false;
     updateFooter();
-    tmdbFetch('/discover/tv', buildQuery(next), controller.signal)
+    tmdbFetch(IS_MOVIE ? '/discover/movie' : '/discover/tv', buildQuery(next), controller.signal)
       .then(function (data) {
         if (rid !== requestId) return;
         loading = false;
@@ -735,14 +765,14 @@
         capped = (data.total_pages || 0) > MAX_PAGES;
         exhausted = page >= totalPages;
         var results = (data.results || []).filter(function (s) {
-          if (!s || !s.name || seen[s.id]) return false;
+          if (!s || !itemName(s) || seen[s.id]) return false;
           seen[s.id] = true;
           return true;
         });
         setStatus('');
         if (next === 1) {
           if (!results.length) {
-            setStatus('No shows match these filters.');
+            setStatus('No ' + ITEM_LABEL + ' match these filters.');
             updateFooter();
             return;
           }
@@ -786,6 +816,10 @@
     renderTitle();
     syncUrl();
     startFresh();
+  }
+  if (IS_MOVIE) {
+    fieldOf(el.status).hidden = true;
+    fieldOf(el.type).hidden = true;
   }
   enhanceFields();
   buildYearMenu();

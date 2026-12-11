@@ -196,8 +196,64 @@
   function validId(id) {
     return /^(film|tv-and-radio)\/[a-z0-9\-\/]+$/i.test(id || '');
   }
+  function slugOf(id) {
+    var parts = String(id || '').split('/');
+    return parts[parts.length - 1] || '';
+  }
+  function validSlug(slug) {
+    return /^[a-z0-9][a-z0-9\-]*$/.test(slug || '');
+  }
+  function remember(id) {
+    var slug = slugOf(id);
+    if (!validId(id) || !validSlug(slug)) return;
+    try { localStorage.setItem('tvbox:news:' + slug, id); } catch (e) {}
+  }
   function articleUrl(item) {
-    return '/news/article/?id=' + encodeURIComponent(item.id);
+    var slug = slugOf(item.id);
+    if (!validId(item.id) || !validSlug(slug)) return '/news/article/?id=' + encodeURIComponent(item.id);
+    remember(item.id);
+    return '/news/article/' + slug;
+  }
+  function wait(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+  function findId(slug) {
+    slug = String(slug || '').toLowerCase();
+    if (!validSlug(slug)) return Promise.resolve(null);
+    var saved = null;
+    try { saved = localStorage.getItem('tvbox:news:' + slug); } catch (e) {}
+    if (validId(saved) && slugOf(saved) === slug) return Promise.resolve(saved);
+    var words = slug.split('-').filter(function (w) { return w.length > 1; });
+    var base = 'https://content.guardianapis.com/search?section=film%7Ctv-and-radio&api-key=' + GUARDIAN_KEY;
+    var attempts = [];
+    if (words.length) attempts.push(base + '&order-by=relevance&page-size=50&q=' + encodeURIComponent(words.join(' AND ')));
+    attempts.push(base + '&order-by=newest&page-size=200&page=1');
+    attempts.push(base + '&order-by=newest&page-size=200&page=2');
+    attempts.push(base + '&order-by=newest&page-size=200&page=3');
+    function pick(data) {
+      var results = (data && data.response && data.response.results) || [];
+      for (var i = 0; i < results.length; i++) {
+        var r = results[i];
+        if (r && validId(r.id) && slugOf(r.id) === slug) return r.id;
+      }
+      return null;
+    }
+    function attempt(i) {
+      if (i >= attempts.length) return Promise.resolve(null);
+      return wait(i ? 1100 : 0)
+        .then(function () { return fetch(attempts[i]); })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .catch(function () { return null; })
+        .then(function (data) {
+          var found = pick(data);
+          if (found) {
+            remember(found);
+            return found;
+          }
+          return attempt(i + 1);
+        });
+    }
+    return attempt(0);
   }
   function loadArticle(id) {
     var url = 'https://content.guardianapis.com/' + id + '?show-fields=trailText,byline,body,main&api-key=' + GUARDIAN_KEY;
@@ -243,7 +299,7 @@
     wrap.appendChild(bodyEl);
     wrap.appendChild(textEl('p', 'article-notice', 'Provided by The Guardian through the Guardian Open Platform'));
     var original = document.createElement('a');
-    original.className = 'article-original';
+    original.className = 'article-original -center';
     original.href = item.webUrl;
     original.target = '_blank';
     original.rel = 'noopener noreferrer';
@@ -251,5 +307,5 @@
     wrap.appendChild(original);
     return wrap;
   }
-  window.tvboxNews = { validId: validId, articleUrl: articleUrl, loadArticle: loadArticle, buildArticle: buildArticle, load: load, buildItem: buildItem, buildCard: buildCard, addNav: addNav, textEl: textEl };
+  window.tvboxNews = { validId: validId, validSlug: validSlug, slugOf: slugOf, remember: remember, findId: findId, articleUrl: articleUrl, loadArticle: loadArticle, buildArticle: buildArticle, load: load, buildItem: buildItem, buildCard: buildCard, addNav: addNav, textEl: textEl };
 })();

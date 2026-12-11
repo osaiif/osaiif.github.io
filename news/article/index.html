@@ -7,6 +7,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>News ǀ tvbox</title>
+  <script>
+  (function () {
+    var p = new URLSearchParams(window.location.search);
+    var id = p.get('id') || '';
+    var s = (p.get('s') || '').trim().toLowerCase();
+    var slug = s || (id ? id.split('/').pop().toLowerCase() : '');
+    window.tvboxArticleParams = { id: id, slug: slug };
+    if (!/^[a-z0-9][a-z0-9\-]*$/.test(slug)) return;
+    try { history.replaceState(null, '', '/news/article/' + slug + window.location.hash); } catch (e) {}
+  })();
+  </script>
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/searchbar.css">
@@ -141,6 +152,13 @@
       font-weight: 600;
       text-decoration: none;
     }
+    .article-original.-center {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      margin: 20px auto 0;
+      text-align: center;
+    }
     .article-original:hover {
       background-color: #2a3a54;
     }
@@ -251,12 +269,14 @@
       });
     })();
   </script>
-  <script src="/js/news.js?v=9"></script>
+  <script src="/js/news.js?v=10"></script>
   <script>
     (function () {
       var news = window.tvboxNews;
       var root = document.getElementById('article');
-      var id = new URLSearchParams(location.search).get('id') || '';
+      var params = window.tvboxArticleParams || { id: '', slug: '' };
+      var id = params.id;
+      var slug = params.slug;
       function showMessage(text) {
         root.innerHTML = '';
         root.appendChild(news.textEl('p', 'no-results', text));
@@ -266,15 +286,23 @@
         back.textContent = 'Back to news';
         root.appendChild(back);
       }
-      if (!news.validId(id)) {
+      if (!news.validId(id) && !news.validSlug(slug)) {
         showMessage('Article not found.');
         return;
       }
-      news.loadArticle(id)
+      (news.validId(id) ? Promise.resolve(id) : news.findId(slug))
+        .then(function (found) {
+          return found ? news.loadArticle(found) : null;
+        })
         .then(function (item) {
           if (!item) {
             showMessage('Article not found.');
             return;
+          }
+          news.remember(item.id);
+          var itemSlug = news.slugOf(item.id);
+          if (news.validSlug(itemSlug)) {
+            try { history.replaceState(null, '', '/news/article/' + itemSlug + window.location.hash); } catch (e) {}
           }
           document.title = item.webTitle + ' ǀ tvbox';
           root.innerHTML = '';
