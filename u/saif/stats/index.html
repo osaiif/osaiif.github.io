@@ -21,23 +21,20 @@
     .site-header { position: relative; height: 52px; background-color: #0b121e; }
     @media (min-width: 1024px) { .site-header { height: 76px; } }
     .page-content { padding-top: 0px; width: 100%; min-width: 0; }
-    .stx-top { margin-bottom: 24px; }
-    .stx-title { margin: 0; font-size: 1.5rem; line-height: 1.15; color: #fff; display: flex; align-items: baseline; gap: 9px; }
-    .stx-title .numbers { color: #fff; font-weight: 500; }
-    .stx-title-label { color: #eaeef5; }
-    .stx-meta { margin: 8px 0 0; font-size: 12.5px; color: #8490a4; min-height: 1.4em; }
     .stx-page { --stx-up: #32ab68; --stx-down: #f0605d; }
-    .stx-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .stx-title-row .stx-title { flex: 1; min-width: 0; }
-    .year-trigger { width: auto; min-width: 28px; padding: 0 8px; font-family: var(--font-numbers); font-size: 13px; letter-spacing: 0.03em; line-height: 1; color: #b3c2db; white-space: nowrap; }
-    .year-trigger[aria-expanded="true"] { color: #fff; }
     .stx-page .section-heading-row { justify-content: center; }
-    .year-menu { left: 50%; right: auto; margin-left: -36px; min-width: 72px; max-width: none; width: 72px; max-height: min(60vh, 320px); overflow-y: auto; overscroll-behavior: contain; }
-    .year-menu .sort-row { justify-content: stretch; padding: 4px; }
-    .year-menu .sort-choices { flex-direction: column; flex-wrap: nowrap; align-items: stretch; width: 100%; }
-    .year-option { font-family: var(--font-numbers); text-align: center; }
-    .stx-figs { display: flex; flex-direction: column; gap: 12px; }
-    .stx-fig-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px 62px; align-items: center; gap: 12px; }
+    .year-trigger { width: auto; min-width: 28px; padding: 0 8px; border-radius: 0; font-family: var(--font-numbers); font-size: 13px; letter-spacing: 0.03em; line-height: 1; color: #b3c2db; white-space: nowrap; }
+    .year-trigger[aria-expanded="true"] { color: #fff; }
+    .year-menu { left: 50%; right: auto; margin-left: -36px; min-width: 72px; max-width: none; width: 72px; max-height: min(60vh, 320px); overflow-y: auto; overscroll-behavior: contain; padding: 0; border-radius: 0; box-shadow: none; }
+    .year-menu .sort-row { justify-content: stretch; padding: 0; }
+    .year-menu .sort-choices { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0; width: 100%; }
+    .year-option { padding: 9px; border-radius: 0; font-family: var(--font-numbers); text-align: center; }
+    .year-option + .year-option { border-top: 1px solid #1e2a3e; }
+    .stx-figs { display: flex; flex-direction: column; }
+    .stx-fig-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px 62px; align-items: center; gap: 12px; padding: 10px 0; }
+    .stx-fig-row + .stx-fig-row { border-top: 1px solid #1e2a3e; }
+    .stx-fig-row:first-child { padding-top: 0; }
+    .stx-fig-row:last-child { padding-bottom: 0; }
     .stx-fig-label { font-size: 13px; color: #8490a4; }
     .stx-fig-bar { height: 2px; background-color: rgba(255,255,255,0.08); }
     .stx-fig-fill { height: 100%; background-color: rgba(255,255,255,0.7); }
@@ -50,17 +47,21 @@
     .stx-status { display: flex; align-items: center; justify-content: center; gap: 10px; color: #8490a4; font-size: 13px; padding: 60px 0; }
     .stx-status.-error { color: #fff; }
     .stx-status[hidden] { display: none; }
+    .stx-status .no-results { padding: 0; }
+    .stx-status .loading-shimmer { border-radius: 0; background: none; animation: none; }
     .stx-empty { color: rgba(234,238,245,0.5); font-size: 13px; margin: 0; }
     .stx-summary { padding: 4px 0 20px; margin-bottom: 36px; border-bottom: 1px solid #1e2a3e; }
     .stx-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
     .stx-section { min-width: 0; }
     .stx-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; margin-bottom: 16px; border-bottom: 1px solid #1e2a3e; }
     .stx-section-title { margin: 0; font-size: 12.6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(234, 238, 245, 0.5); }
-    .stx-section-title a { color: #fff; text-decoration: none; transition: color 0.15s ease; }
     .stx-section-note { flex: none; font-size: 12px; color: #8490a4; text-align: right; }
     .stx-section-note strong { color: #b3c2db; font-weight: 500; }
-    .stx-list { display: flex; flex-direction: column; gap: 14px; }
-    .stx-row { display: flex; flex-direction: column; gap: 6px; }
+    .stx-list { display: flex; flex-direction: column; }
+    .stx-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; }
+    .stx-row + .stx-row { border-top: 1px solid #1e2a3e; }
+    .stx-row:first-child { padding-top: 0; }
+    .stx-row:last-child { padding-bottom: 0; }
     .stx-row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
     .stx-row-label { flex: 1; min-width: 0; font-size: 13.5px; color: rgba(255, 255, 255, 0.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     a.stx-row-label { color: #fff; font-weight: 500; text-decoration: none; transition: color 0.15s ease; }
@@ -68,10 +69,10 @@
     .stx-row-value b { margin-right: 6px; color: #eaeef5; font-weight: 400; }
     .stx-bar { height: 2px; background-color: rgba(255,255,255,0.08); }
     .stx-bar-fill { height: 100%; background-color: rgba(255,255,255,0.7); }
-    .stx-hl { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #151e2e; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+    .stx-hl { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #1e2a3e; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
     .stx-hl:first-child { padding-top: 0; border-top: 0; }
     .stx-hl:last-child { padding-bottom: 0; }
-    .stx-hl-media { flex: none; width: 30px; height: 44px; border-radius: 3px; overflow: hidden; background-color: #191f29; display: flex; align-items: center; justify-content: center; color: #505a6b; font-size: 11px; }
+    .stx-hl-media { flex: none; width: 30px; height: 44px; border-radius: 0; overflow: hidden; background-color: #191f29; display: flex; align-items: center; justify-content: center; color: #505a6b; font-size: 11px; }
     .stx-hl-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .stx-hl-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
     .stx-hl-label { font-size: 12px; color: #8490a4; }
@@ -80,16 +81,14 @@
     .stx-hl-value .unit { display: block; margin-top: 2px; font-size: 11px; color: #8490a4; font-family: var(--font-text); }
     .stx-page .numbers { font-variant-numeric: tabular-nums; }
     @media (min-width: 900px) {
-      .stx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; row-gap: 44px; }
-      .stx-wide { grid-column: 1 / -1; }
-    }
-    @media (min-width: 1024px) {
-      .stx-title { font-size: 2rem; }
-      .stx-meta { font-size: 13px; }
+      .stx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+      .stx-section { padding-bottom: 40px; }
+      .stx-section:nth-child(odd) { padding-right: 28px; }
+      .stx-section:nth-child(even) { padding-left: 28px; border-left: 1px solid #1e2a3e; }
+      .stx-section:nth-last-child(-n+2) { padding-bottom: 0; }
     }
     @media (hover: hover) and (pointer: fine) {
       a.stx-row-label:hover, .stx-hl:hover .stx-hl-title { color: #29a6ff; }
-      .stx-section-title a:hover { color: #fff; }
     }
   </style>
 </head>
@@ -182,7 +181,7 @@
 <footer class="site-footer">
 <div class="footer-container">
 <p style="display: inline-flex; align-items: center; gap: 0.35rem;">
-© 2023 <a href="/about/"><strong>tvbox</strong></a> | Data from <a href="https://www.themoviedb.org/">TMDB</a>
+© 2023 <a href="/about/"><strong>app-tvbox</strong></a> | Data from <a href="https://www.themoviedb.org/">TMDB</a>
 </p>
 </div>
 </footer>
@@ -308,7 +307,7 @@ showCopied();
       var directorBars = document.getElementById('director-bars');
       var directorInsight = document.getElementById('director-insight');
       var YEARS = Object.keys(STATS_YEARS).sort(function (a, b) { return a - b; });
-      var DEFAULT_YEAR = YEARS[YEARS.length - 1] || null;
+      var DEFAULT_YEAR = String(new Date().getFullYear());
       var summaryCache = {};
       var currentYear = null;
       var yearTotals = null;
@@ -482,7 +481,7 @@ showCopied();
           content.hidden = true;
           statusEl.hidden = false;
           statusEl.classList.remove('-error');
-          statusEl.innerHTML = '<p class="stx-empty">No shows logged for this year yet.</p>';
+          statusEl.innerHTML = '<p class="no-results"><a href="/u/saif/" class="bio-link">Saif</a> hasn\'t watched anything yet in ' + escapeHtml(String(currentYear)) + '.</p>';
           return;
         }
         renderFigures(currentYear, summary);
@@ -547,7 +546,7 @@ showCopied();
         });
       }
       function buildYearMenu() {
-        if (!menuMount || !YEARS.length) return;
+        if (!menuMount) return;
         var wrapper = document.createElement('div');
         wrapper.className = 'sort-menu-wrapper';
         yearTrigger = document.createElement('button');
@@ -591,7 +590,7 @@ showCopied();
           e.stopPropagation();
           if (menu.classList.contains('-open')) {
             closeMenu();
-          } else {
+          } else if (YEARS.length) {
             openMenu();
           }
         });
@@ -610,11 +609,7 @@ showCopied();
       }
       buildYearMenu();
       loadYearTotals();
-      if (DEFAULT_YEAR) {
-        renderYear(DEFAULT_YEAR);
-      } else {
-        showError('No past years to show yet.');
-      }
+      renderYear(DEFAULT_YEAR);
     })();
   </script>
 <script src="/js/auth.js?v=1"></script>
