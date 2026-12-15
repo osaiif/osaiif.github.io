@@ -635,6 +635,12 @@
       (rating ? '<span class="rating numbers">' + STAR_ICON_SVG + rating + '</span>' : '');
     return el;
   }
+  function buildGroupSpacer() {
+    var spacer = document.createElement('div');
+    spacer.className = 'result-group-spacer';
+    spacer.setAttribute('aria-hidden', 'true');
+    return spacer;
+  }
   function buildSaifCard() {
     var el = document.createElement('a');
     el.className = 'result-item person-item';
@@ -1041,6 +1047,7 @@
             var withSaif = matchesSaif(query) && tab === 'all';
             if (withSaif) {
               fragment.appendChild(buildSaifCard());
+              if (items.length) fragment.appendChild(buildGroupSpacer());
               shownAny = true;
             }
           }
