@@ -201,28 +201,6 @@
     #results-container .result-item.-bare .creator {
       margin-top: 0;
     }
-    #results-container .result-group-label {
-      grid-column: 1 / -1;
-      padding: 0.4rem 0.25rem 0;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: rgba(234, 238, 245, 0.5);
-    }
-    #results-container .result-group-label:first-child {
-      padding-top: 0.35rem;
-      margin-bottom: -0.4rem;
-    }
-    #results-container:has(> .result-group-label:first-child) {
-      margin-top: -1.2rem;
-    }
-    #search-filters:not([hidden]) ~ #results-container:has(> .result-group-label:first-child) {
-      margin-top: calc(-1.2rem - 6px);
-    }
-    #results-container .result-group-label:not(:first-child) {
-      margin-top: 0.6rem;
-    }
     #results-container .no-results-wrap {
       grid-column: 1 / -1;
       display: flex;

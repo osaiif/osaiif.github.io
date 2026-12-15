@@ -253,7 +253,7 @@
     href: '/u/saif/',
     photo: 'https://raw.githubusercontent.com/osaiif/r/main/r.webp'
   };
-  var TABS = [['all', 'All'], ['tv', 'Shows'], ['movie', 'Movies'], ['anime', 'Anime'], ['person', 'People']];
+  var TABS = [['all', 'All'], ['tv', 'Shows'], ['movie', 'Movies'], ['anime', 'Anime'], ['person', 'Cast & Crew']];
   var MAX_PAGES = 500;
   var NOW_YEAR = new Date().getFullYear();
   var MIN_YEAR = 1900;
@@ -651,12 +651,6 @@
       '</div>';
     return el;
   }
-  function buildGroupLabel(text) {
-    var label = document.createElement('div');
-    label.className = 'result-group-label';
-    label.textContent = text;
-    return label;
-  }
   function removeCreator(card) {
     var creator = card.querySelector('.creator');
     if (creator) creator.remove();
@@ -1047,7 +1041,6 @@
             var withSaif = matchesSaif(query) && (tab === 'all' || tab === 'person');
             if (withSaif) {
               fragment.appendChild(buildSaifCard());
-              if (items.length) fragment.appendChild(buildGroupLabel('Results'));
               shownAny = true;
             }
           }
