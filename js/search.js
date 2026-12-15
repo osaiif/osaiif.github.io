@@ -1038,7 +1038,7 @@
           if (emptyStreak >= EMPTY_LIMIT) exhausted = true;
           var fragment = document.createDocumentFragment();
           if (next === 1) {
-            var withSaif = matchesSaif(query) && (tab === 'all' || tab === 'person');
+            var withSaif = matchesSaif(query) && tab === 'all';
             if (withSaif) {
               fragment.appendChild(buildSaifCard());
               shownAny = true;
@@ -1073,7 +1073,7 @@
         loading = false;
         failed = true;
         if (!shownAny) {
-          if (matchesSaif(query) && (tab === 'all' || tab === 'person')) {
+          if (matchesSaif(query) && tab === 'all') {
             setStatus('');
             resultsContainer.appendChild(buildSaifCard());
           } else {
