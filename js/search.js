@@ -635,12 +635,6 @@
       (rating ? '<span class="rating numbers">' + STAR_ICON_SVG + rating + '</span>' : '');
     return el;
   }
-  function buildGroupSpacer() {
-    var spacer = document.createElement('div');
-    spacer.className = 'result-group-spacer';
-    spacer.setAttribute('aria-hidden', 'true');
-    return spacer;
-  }
   function buildSaifCard() {
     var el = document.createElement('a');
     el.className = 'result-item person-item';
@@ -656,6 +650,12 @@
         '</div>' +
       '</div>';
     return el;
+  }
+  function buildGroupLabel(text) {
+    var label = document.createElement('div');
+    label.className = 'result-group-label';
+    label.textContent = text;
+    return label;
   }
   function removeCreator(card) {
     var creator = card.querySelector('.creator');
@@ -1047,7 +1047,7 @@
             var withSaif = matchesSaif(query) && tab === 'all';
             if (withSaif) {
               fragment.appendChild(buildSaifCard());
-              if (items.length) fragment.appendChild(buildGroupSpacer());
+              if (items.length) fragment.appendChild(buildGroupLabel('Results'));
               shownAny = true;
             }
           }
