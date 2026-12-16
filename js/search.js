@@ -651,12 +651,6 @@
       '</div>';
     return el;
   }
-  function buildGroupSpacer() {
-    var spacer = document.createElement('div');
-    spacer.className = 'result-group-spacer';
-    spacer.setAttribute('aria-hidden', 'true');
-    return spacer;
-  }
   function removeCreator(card) {
     var creator = card.querySelector('.creator');
     if (creator) creator.remove();
@@ -1047,7 +1041,6 @@
             var withSaif = matchesSaif(query) && tab === 'all';
             if (withSaif) {
               fragment.appendChild(buildSaifCard());
-              if (items.length) fragment.appendChild(buildGroupSpacer());
               shownAny = true;
             }
           }
